@@ -330,8 +330,11 @@ export function renderEmail(report: WeeklyFaabReport, appUrl: string): string {
   // September or tight because the money is gone. This is the same curve,
   // drawn forward, plus the names of the teams who can outbid you.
   const s = report.season;
-  const paceLine = s.onPace
-    ? `Spent ${money(s.spent)} of ${money(report.league.budget)}. The curve says hold ${money(s.holdFloor)} at this point, so you are ${money(Math.abs(s.aheadBy))} ahead of it.`
+  const pacingOff = report.budget.phase === "endgame" || report.budget.phase === "duel";
+  const paceLine = pacingOff
+    ? `Spent ${money(s.spent)} of ${money(report.league.budget)}. The curve is done: with ${report.league.teamsAlive} teams left, money you hold after the last chop is worth nothing, so all ${money(s.remaining)} is yours to bid.`
+    : s.onPace
+    ?`Spent ${money(s.spent)} of ${money(report.league.budget)}. The curve says hold ${money(s.holdFloor)} at this point, so you are ${money(Math.abs(s.aheadBy))} ahead of it.`
     : `Spent ${money(s.spent)} of ${money(report.league.budget)}. The curve says hold ${money(s.holdFloor)} at this point, so you are ${money(Math.abs(s.aheadBy))} behind it. Bid like the money is scarcer than the ceiling suggests.`;
 
   const trajectory = s.next.length

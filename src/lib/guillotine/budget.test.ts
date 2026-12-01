@@ -79,6 +79,20 @@ describe("planBudget", () => {
     expect(plan.notes.some((n) => n.includes("Pacing is switched off"))).toBe(true);
   });
 
+  it("holds nothing back once pacing is off", () => {
+    // Dah Chopped on Dec 1 2026: final four, $55 left, rivals hold more.
+    // The curve said "hold $170", which printed "$115 behind the curve" and
+    // "bid like the money is scarcer" next to a $55 ceiling.
+    const endgame = planBudget({ ...base, teamsAlive: 4, remaining: 55, posture: "green", rivalRemaining: [153, 88, 67] });
+    expect(endgame.holdFloor).toBe(0);
+    expect(endgame.weeklyCap).toBe(55);
+    const duel = planBudget({ ...base, teamsAlive: 2, remaining: 55, posture: "green", rivalRemaining: [153] });
+    expect(duel.holdFloor).toBe(0);
+    // Consolidation is still paced, so it still holds money back.
+    const consolidation = planBudget({ ...base, teamsAlive: 5, remaining: 400, posture: "green", rivalRemaining: [400, 400, 400, 400] });
+    expect(consolidation.holdFloor).toBeGreaterThan(0);
+  });
+
   it("spends everything in a duel", () => {
     const plan = planBudget({ ...base, teamsAlive: 2, remaining: 275, posture: "green", rivalRemaining: [90] });
     expect(plan.weeklyCap).toBe(275);

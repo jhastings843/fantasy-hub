@@ -98,9 +98,13 @@ function SeasonPlan({ report }: { report: WeeklyFaabReport }) {
     <Section
       label="The season plan"
       aside={
-        <Chip tone={season.onPace ? "pos" : "gold"}>
-          <Num>{money(Math.abs(season.aheadBy))}</Num> {season.onPace ? "ahead of" : "behind"} the curve
-        </Chip>
+        report.budget.phase === "endgame" || report.budget.phase === "duel" ? (
+          <Chip tone="pos">Pacing off, spend it</Chip>
+        ) : (
+          <Chip tone={season.onPace ? "pos" : "gold"}>
+            <Num>{money(Math.abs(season.aheadBy))}</Num> {season.onPace ? "ahead of" : "behind"} the curve
+          </Chip>
+        )
       }
     >
       <div>

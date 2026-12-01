@@ -162,7 +162,12 @@ export function planBudget(input: BudgetInput): BudgetPlan {
   const curveHold = budget * interpolateHold(done);
   const strength = phase === "field" ? strengthFor(input.rankFromBottom, teamsAlive) : null;
   const strengthHold = strength ? budget * STRENGTH_HOLD[strength] : Infinity;
-  const holdFloor = Math.min(curveHold, strengthHold);
+  // Once pacing is off (final four and the duel) the curve holds nothing. Its
+  // own number there is still large ($170 of $1000 with four left), and the
+  // page and email printed it as "behind the curve, bid like money is scarce"
+  // beside a ceiling of everything you have.
+  const pacingOff = phase === "endgame" || phase === "duel";
+  const holdFloor = pacingOff ? 0 : Math.min(curveHold, strengthHold);
   const paceCap = Math.max(0, remaining - holdFloor);
   const weakRoster = strength === "bottom" && strengthHold < curveHold;
   if (weakRoster) {
