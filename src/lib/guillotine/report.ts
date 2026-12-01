@@ -433,7 +433,14 @@ export async function buildWeeklyReport(leagueId: string): Promise<WeeklyFaabRep
     const bar = player ? (bars[player.position] ?? Infinity) : Infinity;
     return rate >= bar ? "championship" : rate >= bar * 0.6 ? "multiweek" : "bandaid";
   };
-  const observed: ObservedBid[] = bids.map((bid) => ({ week: bid.week, tier: pastTier(bid.playerId), amount: bid.amount }));
+  // One chop a week, so the field a bid was made in is recoverable from its
+  // leg. market.ts scales each bid to today's phase before blending it.
+  const observed: ObservedBid[] = bids.map((bid) => ({
+    week: bid.week,
+    tier: pastTier(bid.playerId),
+    amount: bid.amount,
+    teamsAlive: Math.max(2, profile.teams - bid.week),
+  }));
 
   const season = seasonOutlook({
     budget: budgetTotal,
@@ -455,7 +462,7 @@ export async function buildWeeklyReport(leagueId: string): Promise<WeeklyFaabRep
     }))
     .sort((a, b) => b.remaining - a.remaining);
 
-  const market = buildMarket(budgetTotal, budget.phase, observed);
+  const market = buildMarket(budgetTotal, budget.phase, observed, { rivalMax: budget.maxRivalBid });
 
   // --- What the room has taught us (learn.ts) ---
   //

@@ -498,7 +498,7 @@ export function priceTarget(
   market: MarketModel,
   budget: BudgetPlan,
   posture: Posture,
-  modifiers: { quality?: number; plays?: number; demand?: number } = {},
+  modifiers: { quality?: number; plays?: number; demand?: number; rivalCap?: number } = {},
 ): { bid: number; walkAway: number; marketExpected: number } {
   const marketExpected = market.estimates[tier].expected;
   const valueFactor = Math.min(1.5, Math.max(0.5, weekGain / REFERENCE_GAIN));
@@ -528,7 +528,10 @@ export function priceTarget(
   // is the bid. The model used to bid its ceiling on everything, which wins
   // every auction and overpays in all of them.
   const worthToMe = marketExpected * urgency * valueFactor * quality * confidence;
-  const takesToWin = marketExpected * pressure * EDGE[posture];
+  // Nobody can outbid their own wallet. Once the field is small enough to
+  // count, a dollar over the richest rival who wants him wins outright, so
+  // the market's guess never gets to push the bid past it.
+  const takesToWin = Math.min(marketExpected * pressure * EDGE[posture], modifiers.rivalCap ?? Infinity);
 
   // The hold rule: thin weekly gain cannot justify a heavy bid, unless this is
   // an endgame piece bought in a week that is not about survival.
@@ -611,8 +614,18 @@ export function buildBidCard(input: RecommendInput): BidCard {
         ? (myPlayers.find((p) => p.playerId === displaces.playerId) ?? null)
         : null;
       const tier = classify(player, gain, bars, week);
-      // Only rivals who could actually pay the going rate count as bidders.
-      const contested = contestedBy(player, rivals, market.estimates[tier].expected);
+      // Any rival with money who would start him is a bidder: a team with $40
+      // left still bids its $40, and that is what you have to beat. Filtering
+      // on the market price instead dropped every real bidder once the price
+      // ran ahead of the room's money, and called the auction uncontested.
+      const contested = contestedBy(player, rivals, MIN_BID);
+      const contestedWallets = rivals.filter((r) => contested.includes(r.name)).map((r) => r.faabLeft);
+      const rivalCap =
+        contestedWallets.length > 0
+          ? Math.max(...contestedWallets) + 1
+          : rivals.length > 0
+            ? Math.max(...rivals.map((r) => r.faabLeft)) + 1
+            : undefined;
       const supply = comparableSupply(player, candidates);
       competition.set(player.playerId, { contested: contested.length, supply });
       const priced = priceTarget(tier, gain, market, budget, posture, {
@@ -623,6 +636,7 @@ export function buildBidCard(input: RecommendInput): BidCard {
         demand:
           demandPressure(contested.length, supply, rivals.length > 0) *
           roomFactor(contested, new Map(rivals.map((r) => [r.name, r.aggression ?? 1]))),
+        rivalCap,
       });
       const replaceable = gain <= 0 && hasFreeReplacement(player, candidates);
       const price = replaceable ? { ...priced, bid: MIN_BID, walkAway: MIN_BID } : priced;

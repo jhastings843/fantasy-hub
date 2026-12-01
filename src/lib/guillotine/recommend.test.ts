@@ -201,6 +201,23 @@ describe("priceTarget", () => {
   });
 });
 
+describe("priceTarget against rivals' wallets", () => {
+  // Final four: the only teams who can take a player from you are the ones
+  // with money, and none of them can bid past their own balance.
+  const budget = planBudget({ budget: 1000, remaining: 300, teamsAlive: 4, totalTeams: 16, posture: "green", rivalRemaining: [40, 25, 10] });
+  const market = buildMarket(1000, budget.phase, []);
+
+  it("bids no more than a dollar over the richest rival who wants him", () => {
+    const priced = priceTarget("championship", 12, market, budget, "green", { rivalCap: 41 });
+    expect(priced.bid).toBeLessThanOrEqual(41);
+  });
+
+  it("without a cap it would have bid more than any rival can pay", () => {
+    const priced = priceTarget("championship", 12, market, budget, "green");
+    expect(priced.bid).toBeGreaterThan(41);
+  });
+});
+
 describe("buildBidCard", () => {
   it("sits out when nothing on the board helps", () => {
     const card = buildBidCard(

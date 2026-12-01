@@ -9,7 +9,7 @@
 // published priors and walks toward observed behavior as bids accumulate. Weeks
 // 1 and 2 have no history and say so rather than pretending to a read.
 
-import type { Phase } from "./budget";
+import { phaseFor, type Phase } from "./budget";
 
 export type Tier = "championship" | "multiweek" | "bandaid" | "stash";
 
@@ -61,6 +61,20 @@ export interface ObservedBid {
   week: number;
   tier: Tier;
   amount: number;
+  /**
+   * Teams alive when the bid cleared. A $400 bid in a fifteen-team field is
+   * not evidence of what a player costs in the final four, so it is scaled by
+   * the same phase decay the priors use before it is blended in.
+   */
+  teamsAlive?: number;
+}
+
+export interface MarketOptions {
+  /**
+   * The most any surviving rival could bid. Nothing costs more than a dollar
+   * over it, because nobody left can pay more. Zero means every rival is broke.
+   */
+  rivalMax?: number;
 }
 
 export interface MarketEstimate {
@@ -83,16 +97,26 @@ export function buildMarket(
   budget: number,
   phase: Phase,
   observed: ObservedBid[],
+  options: MarketOptions = {},
 ): MarketModel {
   const multiplier = PHASE_PRICE_MULTIPLIER[phase];
+  // Dah Chopped, Dec 2026: September winners went for $300 to $642, the final
+  // four held $55 to $153, and the face-value blend priced past all of them.
+  const scaled = observed.map((o) =>
+    o.teamsAlive == null
+      ? o
+      : { ...o, amount: (o.amount * multiplier) / PHASE_PRICE_MULTIPLIER[phaseFor(o.teamsAlive)] },
+  );
+  const cap = options.rivalMax == null ? Infinity : Math.max(1, Math.floor(options.rivalMax) + 1);
   const tiers = Object.keys(TIER_PRIOR) as Tier[];
 
   const estimates = {} as Record<Tier, MarketEstimate>;
   for (const tier of tiers) {
     const prior = budget * TIER_PRIOR[tier] * multiplier;
-    const seen = observed.filter((o) => o.tier === tier);
+    const seen = scaled.filter((o) => o.tier === tier);
     const total = seen.reduce((s, o) => s + o.amount, 0);
-    const expected = (prior * PRIOR_WEIGHT + total) / (PRIOR_WEIGHT + seen.length);
+    const blended = (prior * PRIOR_WEIGHT + total) / (PRIOR_WEIGHT + seen.length);
+    const expected = options.rivalMax === 0 ? 1 : Math.min(blended, cap);
 
     estimates[tier] = {
       tier,
