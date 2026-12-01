@@ -126,6 +126,49 @@ export interface Phil {
   categories: { category: string; bets: number; pnl: number }[];
   /** Phil's retros, newest first. Missing in snapshots before 2026-10-19. */
   learner?: PhilLearn[];
+  /** Paper what-ifs from trade-bot's phil_whatif.py (Polymarket Phil only, from 2026-12-01). */
+  whatIf?: PhilWhatIf;
+}
+
+/** Two replays of Phil's own journal. Nothing here was placed. */
+export interface PhilWhatIf {
+  sized: PhilSized | { error: string };
+  top3: PhilTop3 | { error: string };
+}
+
+/** Phil's real bets restaked by Kelly (no cap) on a $1,000 paper bankroll. */
+export interface PhilSized {
+  bankroll: number;
+  bets: number;
+  wins: number;
+  losses: number;
+  actual: { label: string; pnl: number; staked: number };
+  runs: { label: string; equity: number; pnl: number; maxDrop: number; biggest: number; open: number }[];
+  detail: {
+    ts: string; question: string | null; outcome: string | null; entry: number; est: number; status: string;
+    kellyPct: number; stake: number | null; pnl: number | null; flatPnl: number | null;
+  }[];
+}
+
+/** Phil forced to open his 3 best-edge markets each day, $5 each. */
+export interface PhilTop3 {
+  stake: number;
+  perDay: number;
+  days: number;
+  shortDays: number;
+  picks: number;
+  wins: number;
+  losses: number;
+  open: number;
+  staked: number;
+  pnl: number;
+  maxDrop: number;
+  negEdgePicks: number;
+  daysList: { day: string; picks: number; pnl: number; open: number }[];
+  recent: {
+    day: string; question: string | null; side: string; price: number; est: number | null; edge: number;
+    result: "won" | "lost" | "open" | "void"; pnl: number; wasBet: boolean;
+  }[];
 }
 
 /** One of Phil's retros, read by trade-bot's money_export.parse_retro. */

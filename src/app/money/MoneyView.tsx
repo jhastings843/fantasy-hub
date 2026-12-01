@@ -10,6 +10,7 @@ import { Background, PageHead, SecHead } from "../picks/board";
 import s from "../picks/picks.module.css";
 import m from "./money.module.css";
 import { Term } from "./Term";
+import { PhilWhatIf } from "./PhilWhatIf";
 import { IntradayHero, IntradayTab } from "./IntradayTab";
 import { OptionsHero, OptionsTab } from "./OptionsTab";
 import { SatelliteTab, WeatherTotalHero } from "./SatelliteTab";
@@ -313,6 +314,7 @@ function PhilTab({ p }: { p: Phil }) {
             <tbody>{p.settledBets.map((b) => <PhilRow key={b.id} b={b} />)}</tbody>
           </table></div>
       </details>
+      {p.whatIf && <PhilWhatIf w={p.whatIf} />}
       {p.learner && p.learner.length > 0 && (
         <Disclosure summary="Learner log"><div className={s.section}>
           <h3 className={s.h2}>Learner log</h3>
