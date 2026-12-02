@@ -1,3 +1,6 @@
+# 2026-12-01: Phil what-ifs on Money > Phil (061d182, pushed)
+- Jack: show what Phil would do with confidence-sized bets (no cap) and if forced to open his top 3 a day, as two separate expandable sections that don't overshadow the main record. src/app/money/PhilWhatIf.tsx, mounted under the Settled fold; types PhilWhatIf/PhilSized/PhilTop3. Data: trade-bot tradebot/phil_whatif.py via money_export phil().whatIf (Polymarket Phil only; Gus has none).
+
 # 2026-11-25: Sam on CBB, tracked like David (5bae1cb, ae442e5, pushed, live)
 - Jack: "make sure sam is now being tracked as a part of cbb". Sam's /cbb/ went live today (41 games); until now only sam-cbb-watch looked at it.
 - Page: <article class="game"> cards, first team road, second home, .pts projected scores (his total = sum), "Vegas line" / "Model line" (team + line), pick "(gap)", link game/<ESPN id>.html. Fixture test/fixtures/picks/sam-cbb-board.html (Nov 25).
@@ -971,3 +974,10 @@ Jack asked how to cut ~20 First Basket bets a day without losing the edge. Grade
 
 ## 2026-11-20: First Basket one bet per game
 Jack: still too many First Basket bets (fb:tip went live 11/18 at 0.25u and stakes every tip-team edge, ~7 a day, 13 on 11/18). `fbStaked` (src/lib/props/staked-core.ts) now keeps only the highest-chance edge per game among those a live slice keeps. The learner still grades every edge. Backtest (scripts/fb-one-per-game-backtest.mts, read-only, 1u flat, per-game t): fb:tip 216 bets +53.0u ROI 24.5% t 1.22 (halves +50.9u / +2.1u); one per game 154 bets +68.8u ROI 44.7% t 1.72 (halves +37.7u / +31.1u); fb:tiptop 125 bets +67.0u t 1.85. Test added in staked-core.test.ts.
+
+## 2026-12-01: Chopped final four, endgame logic fixes (c1a20d2, 8c6cb59)
+- State: 4 alive after week 12 (us roster 3, 2nd in points, $55 FAAB; rivals $153 / $88 / $67). Chops left: weeks 13, 14, 15.
+- Bug 1, pacing display: budget.ts switched pacing OFF at 4 teams (weeklyCap = all money) but HOLD_CURVE still returned a hold ($170 of $1000), because the curve is keyed to eliminations done and only reaches 0 at one team left. Page chip and Tuesday email said "$115 behind the curve, bid like the money is scarcer" beside a $55 ceiling. Fix: holdFloor = 0 in endgame/duel; email line and page chip say pacing is off.
+- Bug 2, bid prices (the bigger one): market.ts blended every winning bid of the season at face value. Sept/Oct championship buys were $300-$642; weeks 11-12 topped out at $24-$26. So expected prices ran far past anything a survivor could pay, and contestedBy (threshold = market price) then excluded every real rival as "cannot afford", calling auctions uncontested. bidToBeat() existed for this but was never wired in.
+  Fix: each observed bid carries teamsAlive (profile.teams - leg) and is scaled by PHASE_PRICE_MULTIPLIER now/then; every tier is capped at richest rival + $1 ($1 if all broke); contestedBy uses $1 (any money = bidder); priceTarget caps takesToWin at richest contesting rival + $1 (else richest rival + $1).
+- Rule going forward: any price or hold number must be bounded by money that still exists in the room (budget.maxRivalBid, state.faabRemaining), never by season history or the original $1000 alone. Tests: budget.test.ts "holds nothing back once pacing is off", market.test.ts "prices follow the money left in the room", recommend.test.ts "priceTarget against rivals' wallets".
