@@ -10,7 +10,8 @@ import { SHOP_BOOKS, SHOP_FRESH_MIN, SHOP_SPORT, applyShop, parseShop, type Odds
 // sport's spreads and totals across Jack's books costs 2 credits, so it is
 // taken only on a game-day morning for that sport, from the daily bets run,
 // at most every SHOP_EVERY_MIN, and never past the account's monthly stop
-// (shared with the NFL props reads). The quotes path applies the latest read
+// (shared with the NFL props reads). It asks for bet slip links too
+// (includeLinks), so Today can open each bet at FanDuel. The quotes path applies the latest read
 // while it is fresh; no read, an old read or no key leaves DraftKings alone.
 //
 // Redis: picks:v2:{league}:shop  ShopRead (latest), kept a day
@@ -34,7 +35,7 @@ export async function refreshShop(league: League, appNames: string[], now = new 
     if (last && now.getTime() - Date.parse(last.at) < SHOP_EVERY_MIN * 60_000) return `shop read ${Math.round((now.getTime() - Date.parse(last.at)) / 60_000)} min ago`;
     const usage = await loadOddsUsage();
     if (usage && usage.used + COST > MONTHLY_STOP) return `price shopping stopped at ${usage.used} credits this month (stop ${MONTHLY_STOP})`;
-    const res = await fetch(`${BASE}/sports/${SHOP_SPORT[league]}/odds?apiKey=${apiKey}&bookmakers=${SHOP_BOOKS.join(",")}&markets=spreads,totals&oddsFormat=american`, {
+    const res = await fetch(`${BASE}/sports/${SHOP_SPORT[league]}/odds?apiKey=${apiKey}&bookmakers=${SHOP_BOOKS.join(",")}&markets=spreads,totals&oddsFormat=american&includeLinks=true`, {
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });

@@ -1,9 +1,10 @@
 // Live scores and box-score stats from ESPN's free site API (Jack, 2026-10-22:
 // "live scores that update every 10 or so mins"). Read on page load with a
 // one-minute cache, so a page refreshing every 10 minutes costs one ESPN call
-// per live game at most. Lines are not here: ESPN drops the betting lines at
-// kickoff, and live lines from The Odds API would cost thousands of credits a
-// month.
+// per live game at most. Live lines are not here: ESPN drops the betting lines
+// at kickoff, and live lines from The Odds API would cost thousands of credits
+// a month. Before kickoff the scoreboard does carry DraftKings' bet slip links,
+// kept on each game as `dk` for Today's one-tap book buttons.
 
 import { boxStats, nameKey, nbaBoxStats, type EspnBoxTeam } from "@/lib/props/grade";
 
@@ -25,6 +26,40 @@ export interface LiveGame {
   detail: string;
   away: LiveTeam;
   home: LiveTeam;
+  /** DraftKings bet slip links from the same read, before kickoff only (ESPN drops lines at kickoff). */
+  dk?: DkLinks;
+}
+
+/** One side's DraftKings quote and the link that opens the slip with it added. */
+export interface DkLeg {
+  href: string;
+  /** The side's current number: spread from that side, or the total. */
+  line?: number;
+  odds?: number;
+}
+export interface DkLinks {
+  /** The game page at DraftKings, for bets with no one-tap slip (props). */
+  game?: string;
+  homeSpread?: DkLeg;
+  awaySpread?: DkLeg;
+  over?: DkLeg;
+  under?: DkLeg;
+  homeMl?: DkLeg;
+  awayMl?: DkLeg;
+}
+
+interface EspnLink {
+  href?: string;
+}
+interface EspnQuote {
+  close?: { line?: string; odds?: string; link?: EspnLink };
+}
+export interface EspnOdds {
+  provider?: { name?: string };
+  pointSpread?: { home?: EspnQuote; away?: EspnQuote };
+  total?: { over?: EspnQuote; under?: EspnQuote };
+  moneyline?: { home?: EspnQuote; away?: EspnQuote };
+  link?: EspnLink;
 }
 
 interface EspnCompetitor {
@@ -35,6 +70,61 @@ interface EspnCompetitor {
 interface EspnCompetition {
   status?: { type?: { state?: string; shortDetail?: string } };
   competitors?: EspnCompetitor[];
+  odds?: EspnOdds[];
+}
+
+/**
+ * ESPN wraps each DraftKings link in an affiliate redirect whose `preurl`
+ * holds the real one: sportsbook.draftkings.com/event/34118094?outcomes=0HC84695527P250_1.
+ * Opening that adds the bet to the slip. Returns the plain DraftKings URL, or
+ * nothing when it isn't one (only https DraftKings hosts pass).
+ *
+ *   dkUrl("https://sportsbook.draftkings.com/gateway?s=1&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F1%3Foutcomes%3D0ML1_1")
+ *     -> "https://sportsbook.draftkings.com/event/1?outcomes=0ML1_1"
+ */
+export function dkUrl(href: string | undefined): string | undefined {
+  if (!href) return undefined;
+  try {
+    const outer = new URL(href);
+    const inner = outer.searchParams.get("preurl");
+    const u = new URL(inner ?? href);
+    return u.protocol === "https:" && /(^|\.)draftkings\.com$/.test(u.hostname) && !u.pathname.startsWith("/gateway") ? u.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** "+2.5" -> 2.5, "o42.5" -> 42.5, "EVEN" -> 100 for odds; anything else -> undefined. */
+const num = (s: string | undefined, odds = false): number | undefined => {
+  if (!s) return undefined;
+  if (odds && /^even$/i.test(s.trim())) return 100;
+  const n = Number(s.replace(/^[ou]/i, "").replace("−", "-"));
+  return Number.isFinite(n) ? n : undefined;
+};
+
+/** The DraftKings block of a scoreboard competition's odds, as links. Undefined when there is none. Pure. */
+export function parseDkOdds(odds: EspnOdds[] | undefined): DkLinks | undefined {
+  const o = (odds ?? []).find((x) => /draftkings/i.test(x.provider?.name ?? "")) ?? (odds ?? [])[0];
+  if (!o) return undefined;
+  const leg = (q: EspnQuote | undefined, withLine = true): DkLeg | undefined => {
+    const href = dkUrl(q?.close?.link?.href);
+    if (!href) return undefined;
+    const line = withLine ? num(q?.close?.line) : undefined;
+    const price = num(q?.close?.odds, true);
+    return { href, ...(line !== undefined ? { line } : {}), ...(price !== undefined ? { odds: price } : {}) };
+  };
+  const out: DkLinks = {};
+  const set = <K extends keyof DkLinks>(k: K, v: DkLinks[K] | undefined) => {
+    if (v) out[k] = v;
+  };
+  set("game", dkUrl(o.link?.href));
+  set("homeSpread", leg(o.pointSpread?.home));
+  set("awaySpread", leg(o.pointSpread?.away));
+  set("over", leg(o.total?.over));
+  set("under", leg(o.total?.under));
+  set("homeMl", leg(o.moneyline?.home, false));
+  set("awayMl", leg(o.moneyline?.away, false));
+  return Object.keys(out).length ? out : undefined;
 }
 
 async function get<T>(url: string): Promise<T | null> {
@@ -57,7 +147,8 @@ function toGame(id: string, c: EspnCompetition | undefined): LiveGame | null {
   const away = team("away");
   if (!home || !away) return null;
   const st = c?.status?.type?.state;
-  return { id, state: st === "in" ? "in" : st === "post" ? "post" : "pre", detail: c?.status?.type?.shortDetail ?? "", away, home };
+  const dk = st === "pre" ? parseDkOdds(c?.odds) : undefined;
+  return { id, state: st === "in" ? "in" : st === "post" ? "post" : "pre", detail: c?.status?.type?.shortDetail ?? "", away, home, ...(dk ? { dk } : {}) };
 }
 
 /** Today's scoreboard for a league. College asks for every FBS game. */

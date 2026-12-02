@@ -12,7 +12,14 @@ import { forwardNote, totalsForwardNote, totalsStakes } from "@/lib/picks/forwar
 import { matches, tierStakes } from "@/lib/picks/engine";
 import { getNbaPicksView } from "@/lib/picks/nba-track-store";
 import { nbaGameHref, readGame } from "../picks/nba/NbaView";
-import { findGame, scoreboard } from "@/lib/live/espn";
+import { findGame, scoreboard, type LiveGame, type LiveSport } from "@/lib/live/espn";
+import { cookies } from "next/headers";
+import { SESSION_COOKIE, validToken } from "@/lib/auth/session";
+import { loadShop } from "@/lib/picks/shop-store";
+import { SHOP_FRESH_MIN } from "@/lib/picks/shop";
+import { betLinks, shopGame, type BetRef, type BookLink } from "@/lib/today/bet-links";
+import { loadPlaced } from "@/lib/today/placed";
+import { BetActions } from "./BetActions";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { TeamLogo, type LogoLeague } from "@/components/TeamLogo";
 import { stakedNbaToday, stakedPropsToday, type StakedBet } from "@/lib/props/staked";
@@ -88,6 +95,12 @@ interface Slip {
   lines?: Lines;
   /** Where the card opens: the game pop-up. */
   href?: string;
+  /** What to look up at the books (lib/today/bet-links.ts); team keys as the board names them. */
+  bet?: BetRef & { sport: LiveSport; away: string; home: string };
+  /** One-tap book buttons, filled in on the page. */
+  links?: BookLink[];
+  /** Jack marked it placed at a book. */
+  placed?: boolean;
 }
 
 /** Said once under Next up rather than on every row that is waiting to send. */
@@ -122,16 +135,16 @@ function footballSlips(r: PicksReport): Slip[] {
       ref ? { market: sideLine(ref.line, side), sam: g.sam ? sideLine(g.sam.model, side) : undefined, david: g.david ? sideLine(g.david.model, side) : undefined, p: g.p } : undefined;
     if (g.issued) {
       const side = g.issued.side;
-      out.push({ href, key: `${r.league}-${g.home}`, awayKey: g.away, homeKey: g.home, logos: { league: r.league, teams: [team(side)] }, league: LEAGUE_NAME[r.league], pick: side === "home" ? `${n(g.home)} ${line(g.issued.homeLine)}` : `${n(g.away)} ${line(-g.issued.homeLine)}`, game, when: kickoffEt(kick), kickoff: kick, state, kind: "issued", tier: g.tier === "t1" ? "Tier 1" : g.tier === "t2" ? "Tier 2" : "Issued", stake: g.issued.units, price: g.issued.price, lines: linesFor(side) });
+      out.push({ href, key: `${r.league}-${g.home}`, awayKey: g.away, homeKey: g.home, logos: { league: r.league, teams: [team(side)] }, league: LEAGUE_NAME[r.league], pick: side === "home" ? `${n(g.home)} ${line(g.issued.homeLine)}` : `${n(g.away)} ${line(-g.issued.homeLine)}`, game, when: kickoffEt(kick), kickoff: kick, state, kind: "issued", tier: g.tier === "t1" ? "Tier 1" : g.tier === "t2" ? "Tier 2" : "Issued", stake: g.issued.units, price: g.issued.price, lines: linesFor(side), bet: { sport: r.league, away: g.away, home: g.home, market: "spread", side, line: sideLine(g.issued.homeLine, side) } });
     } else if (g.stake && g.side && g.homeLine !== undefined && state === "next") {
-      out.push({ href, key: `${r.league}-${g.home}`, logos: { league: r.league, teams: [team(g.side)] }, league: LEAGUE_NAME[r.league], pick: g.side === "home" ? `${n(g.home)} ${line(g.homeLine)}` : `${n(g.away)} ${line(-g.homeLine)}`, game, when: kickoffEt(kick), kickoff: kick, state, kind: "ready", tier: g.tier === "t1" ? "Tier 1" : "Tier 2", stake: g.stake, price: g.price, lines: linesFor(g.side), note: g.held ? `Early look: it locks ${kickoffEt(g.held)} at that morning's price.` : READY_NOTE });
+      out.push({ href, key: `${r.league}-${g.home}`, awayKey: g.away, homeKey: g.home, bet: { sport: r.league, away: g.away, home: g.home, market: "spread", side: g.side, line: sideLine(g.homeLine, g.side) }, logos: { league: r.league, teams: [team(g.side)] }, league: LEAGUE_NAME[r.league], pick: g.side === "home" ? `${n(g.home)} ${line(g.homeLine)}` : `${n(g.away)} ${line(-g.homeLine)}`, game, when: kickoffEt(kick), kickoff: kick, state, kind: "ready", tier: g.tier === "t1" ? "Tier 1" : "Tier 2", stake: g.stake, price: g.price, lines: linesFor(g.side), note: g.held ? `Early look: it locks ${kickoffEt(g.held)} at that morning's price.` : READY_NOTE });
     }
   }
   for (const t of r.totals.board) {
     const g = r.board.find((x) => x.home === t.home && x.away === t.away);
     if (!g || g.final || !t.issued) continue;
     const kick = (g.ref ?? g.lastRef)?.kickoff ?? "";
-    out.push({ href: `/picks/game?l=${r.league}&g=${encodeURIComponent(`${t.away}@${t.home}`)}`, key: `${r.league}-${t.home}-ou`, awayKey: t.away, homeKey: t.home, logos: { league: r.league, teams: [{ team: g.away, id: (g.ref ?? g.lastRef)?.awayId }, { team: g.home, id: (g.ref ?? g.lastRef)?.homeId }] }, league: LEAGUE_NAME[r.league], pick: `${t.issued.side === "over" ? "Over" : "Under"} ${t.issued.line}`, game: `${n(t.away)} at ${n(t.home)}`, when: kickoffEt(kick), kickoff: kick, state: g.basis === "started" ? "live" : "next", kind: "issued", tier: "Totals rule", stake: t.issued.units, price: t.issued.price });
+    out.push({ href: `/picks/game?l=${r.league}&g=${encodeURIComponent(`${t.away}@${t.home}`)}`, key: `${r.league}-${t.home}-ou`, awayKey: t.away, homeKey: t.home, logos: { league: r.league, teams: [{ team: g.away, id: (g.ref ?? g.lastRef)?.awayId }, { team: g.home, id: (g.ref ?? g.lastRef)?.homeId }] }, league: LEAGUE_NAME[r.league], pick: `${t.issued.side === "over" ? "Over" : "Under"} ${t.issued.line}`, game: `${n(t.away)} at ${n(t.home)}`, when: kickoffEt(kick), kickoff: kick, state: g.basis === "started" ? "live" : "next", kind: "issued", tier: "Totals rule", stake: t.issued.units, price: t.issued.price, bet: { sport: r.league, away: t.away, home: t.home, market: "total", side: t.issued.side, line: t.issued.line } });
   }
   return out;
 }
@@ -191,7 +204,11 @@ function stakedSlips(bets: StakedBet[], now: number): Slip[] {
   return bets.map((b): Slip => {
     const [away, home] = b.game.split(" at ");
     const league: LogoLeague = b.sport === "NBA" ? "nba" : "nfl";
+    // NBA picks are spreads with a side; props have no one-tap slip, so they open the game.
+    const spread = b.market === "Spread" && (b.side === "home" || b.side === "away") && b.line !== undefined;
+    const bet: Slip["bet"] = away && home ? (spread ? { sport: league, away, home, market: "spread", side: b.side as "home" | "away", line: b.line } : { sport: league, away, home, market: "game" }) : undefined;
     return {
+      ...(bet ? { bet } : {}),
       key: `staked-${b.id}`,
       // A one-player bet opens that player's pop-up; tickets and spreads open their board.
       href: b.player && b.team ? playerPropHref(league, b.team, b.player) : b.href,
@@ -230,7 +247,7 @@ function Logos({ x, size = 28 }: { x: Slip; size?: number }) {
 }
 
 /** One bet on a hairline row, team colour on the edge. The row opens the game pop-up; the staking note waits behind Why. */
-function BetRow({ x }: { x: Slip }) {
+function BetRow({ x, canMark = false }: { x: Slip; canMark?: boolean }) {
   const edgeTeam = x.logos.teams.length === 1 ? x.logos.teams[0].team : undefined;
   const k = KIND[x.kind];
   const body = (
@@ -258,7 +275,7 @@ function BetRow({ x }: { x: Slip }) {
     </div>
   );
   return (
-    <div className="border-b border-hh-line last:border-b-0">
+    <div className={`border-b border-hh-line last:border-b-0 ${x.placed ? "opacity-60" : ""}`}>
       <TeamEdge league={x.logos.league} team={edgeTeam}>
         {x.href ? (
           // The whole row opens the game pop-up (Jack, 2026-10-31: "click a bet from any sport and get the full picture").
@@ -268,6 +285,7 @@ function BetRow({ x }: { x: Slip }) {
         ) : (
           body
         )}
+        {x.state === "next" && x.kind === "issued" && <BetActions slipKey={x.key} links={x.links ?? []} placed={!!x.placed} canMark={canMark} label={x.pick} />}
         {((x.note && x.note !== READY_NOTE && !x.note.startsWith("Early look")) || x.kind === "tracked") && (
           <Disclosure summary="Why" className="-mt-1">
             {x.note ?? "Tracked at the saved price. No stake."}
@@ -279,7 +297,7 @@ function BetRow({ x }: { x: Slip }) {
 }
 
 /** The best bet, in the one box on the screen: teams, our numbers against the market, the cover chance, the call. */
-function BetSpot({ x }: { x: Slip }) {
+function BetSpot({ x, canMark }: { x: Slip; canMark: boolean }) {
   const l = x.lines;
   const models = [l?.sam, l?.david].filter((v): v is number => v !== undefined);
   const avg = models.length ? models.reduce((a, b) => a + b, 0) / models.length : undefined;
@@ -320,6 +338,11 @@ function BetSpot({ x }: { x: Slip }) {
           reason={edge !== undefined && models.length === 2 ? `Sam and David average ${Math.abs(edge).toFixed(1)} points ${edge >= 0 ? "past" : "short of"} the market.` : undefined}
         />
       </div>
+      {x.kind === "issued" && x.state === "next" && (
+        <div className="-mb-3 mt-3 [&>div]:pl-0">
+          <BetActions slipKey={x.key} links={x.links ?? []} placed={!!x.placed} canMark={canMark} label={x.pick} />
+        </div>
+      )}
       {(x.note || x.tier) && (
         <Disclosure summary="Why this bet" className="mt-1">
           <p>{`${x.tier}${x.stakeNote ? `, ${x.stakeNote}` : ""}. The row opens the full game.`}</p>
@@ -394,13 +417,17 @@ export default async function TodayPage() {
   const watching = reports.flatMap(watchingSlips).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   const live = [...football.filter((x) => x.state === "live"), ...nbaLive, ...staked.filter((x) => x.state === "live")];
   const liveSorted = [...live.filter((x) => x.kind === "issued"), ...live.filter((x) => x.kind !== "issued")];
-  const next = [...football.filter((x) => x.state === "next"), ...staked.filter((x) => x.state === "next")].sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  // Bets still to place get book buttons and a Placed tick (Jack, 2026-12-02); placed ones drop below the rest.
+  const { slips: nextSlips, canMark } = await withBookActions([...football.filter((x) => x.state === "next"), ...staked.filter((x) => x.state === "next")], nowDate);
+  const next = nextSlips.sort((a, b) => Number(!!a.placed) - Number(!!b.placed) || a.kickoff.localeCompare(b.kickoff));
+  const toPlace = next.filter((x) => x.kind === "issued");
+  const placedCount = toPlace.filter((x) => x.placed).length;
   const liveStakes = live.filter((x) => x.kind === "issued");
   const issuedNext = next.filter((x) => x.kind === "issued");
   const readyNext = next.filter((x) => x.kind === "ready");
 
-  // The spotlight: the biggest issued bet not yet started (soonest breaks ties), else one ready to send.
-  const betSpot = [...issuedNext].sort((a, b) => (b.stake ?? 0) - (a.stake ?? 0) || a.kickoff.localeCompare(b.kickoff))[0] ?? readyNext[0] ?? null;
+  // The spotlight: the biggest issued bet not yet started or placed (soonest breaks ties), else one ready to send.
+  const betSpot = [...issuedNext.filter((x) => !x.placed)].sort((a, b) => (b.stake ?? 0) - (a.stake ?? 0) || a.kickoff.localeCompare(b.kickoff))[0] ?? readyNext[0] ?? null;
   // Something big in the last 3 hours takes the box; otherwise the bet keeps it (claims never do).
   const news = bigNews(
     [...(nflProducts ?? []), ...(nbaProducts ?? [])].map((p) => ({ name: p.name, href: "/props", journal: p.learning.journal ?? [] })),
@@ -468,7 +495,7 @@ export default async function TodayPage() {
 
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-8">
-          {news ? <NewsSpot n={news} /> : spot ? <BetSpot x={spot} /> : <QuietSpot />}
+          {news ? <NewsSpot n={news} /> : spot ? <BetSpot x={spot} canMark={canMark} /> : <QuietSpot />}
 
           <Section
             id="t-live"
@@ -483,8 +510,12 @@ export default async function TodayPage() {
             {liveSorted.length ? liveSorted.map((x) => <BetRow key={x.key} x={x} />) : <Empty>Nothing is in play right now.</Empty>}
           </Section>
 
-          <Section id="t-next" label="Next up" aside={<Num>{`${next.reduce((a, x) => a + (x.kind === "issued" ? (x.stake ?? 0) : 0), 0)}u issued, not started`}</Num>}>
-            {nextRest.length ? nextRest.map((x) => <BetRow key={x.key} x={x} />) : <Empty>{spot ? "That's the only bet waiting." : "No issued bets are waiting to start."}</Empty>}
+          <Section
+            id="t-next"
+            label="Next up"
+            aside={<Num>{`${next.reduce((a, x) => a + (x.kind === "issued" ? (x.stake ?? 0) : 0), 0)}u issued${canMark && toPlace.length ? ` · ${placedCount} of ${toPlace.length} placed` : ", not started"}`}</Num>}
+          >
+            {nextRest.length ? nextRest.map((x) => <BetRow key={x.key} x={x} canMark={canMark} />) : <Empty>{spot ? "That's the only bet waiting." : "No issued bets are waiting to start."}</Empty>}
             {next.some((x) => x.note === READY_NOTE) && <p className="mt-3 text-xs leading-relaxed text-hh-muted">{`"Not sent" bets: ${READY_NOTE.replace("Not sent yet: it", "each")}`}</p>}
             {next.some((x) => x.note?.startsWith("Early look")) && <p className="mt-2 text-xs leading-relaxed text-hh-muted">An early look is sized now and locks at that morning&apos;s price, the time shown in gold.</p>}
           </Section>
@@ -589,6 +620,38 @@ export default async function TodayPage() {
       </Section>
     </main>
   );
+}
+
+/**
+ * Book buttons and the Placed tick for issued bets not yet started. DraftKings
+ * links ride ESPN's scoreboard (one cached read per sport that has a bet);
+ * FanDuel's come from the latest fresh price-shopping read (football only).
+ * Every read fails soft: no link is better than no page.
+ */
+async function withBookActions(slips: Slip[], now: Date): Promise<{ slips: Slip[]; canMark: boolean }> {
+  const want = slips.filter((x) => x.kind === "issued");
+  const sports = [...new Set(want.flatMap((x) => (x.bet ? [x.bet.sport] : [])))];
+  const leagues = sports.filter((s): s is "nfl" | "cfb" => s === "nfl" || s === "cfb");
+  const [boards, shops, placed, canMark] = await Promise.all([
+    Promise.all(sports.map(async (s) => [s, await scoreboard(s).catch((): LiveGame[] => [])] as const)),
+    Promise.all(leagues.map(async (l) => [l, await loadShop(l).catch(() => null)] as const)),
+    loadPlaced(want.map((x) => x.key)),
+    (async () =>
+      (process.env.NODE_ENV === "development" && !process.env.HH_SESSION_SECRET) ||
+      validToken(process.env.HH_SESSION_SECRET, (await cookies()).get(SESSION_COOKIE)?.value).catch(() => false))(),
+  ]);
+  const boardOf = new Map(boards);
+  const shopOf = new Map(shops.map(([l, r]) => [l, r && now.getTime() - Date.parse(r.at) <= SHOP_FRESH_MIN * 60_000 ? r.games : undefined]));
+  return {
+    canMark,
+    slips: slips.map((x) => {
+      if (x.kind !== "issued" || !x.bet) return x;
+      const b = x.bet;
+      const game = findGame(boardOf.get(b.sport) ?? [], b.sport, b.away, b.home);
+      const shop = b.sport === "nfl" || b.sport === "cfb" ? shopGame(shopOf.get(b.sport), b.away, b.home, x.kickoff) : undefined;
+      return { ...x, links: betLinks(game, shop, b), placed: placed.has(x.key) };
+    }),
+  };
 }
 
 /** Something big from the last 3 hours (lib/today/spotlight.ts). */

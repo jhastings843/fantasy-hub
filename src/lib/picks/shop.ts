@@ -26,6 +26,8 @@ export const SHOP_FRESH_MIN = 180;
 export interface Px {
   point: number;
   price: number;
+  /** The book's bet slip link for this side (includeLinks), when it gives a usable one. */
+  link?: string;
 }
 export interface BookQuote {
   title: string;
@@ -50,6 +52,27 @@ interface OddsOutcome {
   name: string;
   price: number;
   point?: number;
+  link?: string;
+}
+
+/**
+ * A bet slip link from The Odds API worth showing: https, on the book's own
+ * domain, and with no unfilled template left in it (some books' links carry a
+ * {state} placeholder). Anything else is dropped. Pure.
+ *
+ *   slipLink("https://sportsbook.fanduel.com/addToBetslip?marketId=1&selectionId=2", "fanduel") -> same URL
+ *   slipLink("https://{state}.sportsbook.fanduel.com/x", "fanduel") -> undefined
+ */
+export function slipLink(href: string | undefined, book: string): string | undefined {
+  if (!href || /[{}]/.test(href)) return undefined;
+  const domain = ({ fanduel: "fanduel.com", draftkings: "draftkings.com", fanatics: "fanatics.com" } as { [k: string]: string })[book];
+  if (!domain) return undefined;
+  try {
+    const u = new URL(href);
+    return u.protocol === "https:" && (u.hostname === domain || u.hostname.endsWith(`.${domain}`)) ? u.toString() : undefined;
+  } catch {
+    return undefined;
+  }
 }
 export interface OddsGame {
   id: string;
@@ -94,7 +117,11 @@ export function parseShop(league: League, body: OddsGame[], appNames: string[]):
     for (const b of g.bookmakers ?? []) {
       const q: BookQuote = { title: b.title };
       for (const m of b.markets ?? []) {
-        const px = (o?: OddsOutcome) => (o && typeof o.point === "number" && typeof o.price === "number" ? { point: o.point, price: o.price } : undefined);
+        const px = (o?: OddsOutcome): Px | undefined => {
+          if (!o || typeof o.point !== "number" || typeof o.price !== "number") return undefined;
+          const link = slipLink(o.link, b.key);
+          return { point: o.point, price: o.price, ...(link ? { link } : {}) };
+        };
         if (m.key === "spreads") q.spread = { home: px(m.outcomes?.find((o) => o.name === g.home_team)), away: px(m.outcomes?.find((o) => o.name === g.away_team)) };
         if (m.key === "totals") q.total = { over: px(m.outcomes?.find((o) => o.name === "Over")), under: px(m.outcomes?.find((o) => o.name === "Under")) };
       }
