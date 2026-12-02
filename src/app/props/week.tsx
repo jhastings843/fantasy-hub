@@ -33,6 +33,12 @@ import pp from "./props.module.css";
 import { calibratedSide } from "@/lib/props/calibrate";
 import { LazyDetails } from "@/components/hh/LazyDetails";
 import { loadPropGame } from "./actions";
+import { FB_DAILY_FROM, stakedPropsToday } from "@/lib/props/staked";
+import { fbRef } from "@/lib/props/fb-daily";
+import { loadFbSent } from "@/lib/props/fb-lock";
+import { BetsBox, boxSub, type BoxBet } from "@/components/hh/BetsBox";
+import { stakedKey, stakedRef } from "@/lib/today/book-actions";
+import type { StakedBet } from "@/lib/props/staked-core";
 
 export type PropTab = "pp" | "ftd" | "nba" | "fb";
 
@@ -752,6 +758,28 @@ async function FirstBasketWeek({ season }: { season: number }) {
   const now = nowMs();
   const boards = v.board.filter((g) => g.fb);
   const ahead = boards.filter((g) => !g.kickoff || Date.parse(g.kickoff) > now);
+  // What Today stakes, from the same list (one bet per game, live slices, daily caps), so the two pages
+  // can't disagree (Jack, 2026-12-02: the game row said "3 tracked · no stake" beside a staked bet).
+  // Keyed `${event}|${player id}` from fbStaked's own id (`${section}|${event}|${player id}`), which
+  // limitProps keeps as `src` when it renames the bet line-free ("prop|NBA|MEM at DET|...").
+  const [today, sentDays] = await Promise.all([
+    stakedPropsToday(new Date(now), { since: new Date(now - 18 * 3_600_000) }).catch(() => ({ bets: [] as StakedBet[], fb: undefined })),
+    loadFbSent().catch(() => []),
+  ]);
+  const fbBets = today.bets.filter((b) => b.sectionName === "NBA First Basket");
+  const stakedFb = new Map(fbBets.map((b) => [fbRef(b), b] as const));
+  // The bets actually sent since the top-2 rule began, graded on their own at the stake and price sent.
+  const resultOf = new Map(v.fb.graded.map((g) => [g.event, g.board.result === undefined ? undefined : (g.board.result?.player ?? null)] as const));
+  const sentGraded = sentDays.flatMap(({ sent }) =>
+    sent.bets.flatMap((b) => {
+      const [event, id] = fbRef(b).split("|");
+      const scorer = resultOf.get(event);
+      if (scorer === undefined || b.price === undefined) return [];
+      return [scorer === id ? b.stake * payout(b.price) : -b.stake];
+    }),
+  );
+  const sentRec = { w: sentGraded.filter((x) => x > 0).length, l: sentGraded.filter((x) => x <= 0).length, units: sentGraded.reduce((a, x) => a + x, 0) };
+  const stakeOf = (g: (typeof boards)[number], playerId: string) => stakedFb.get(`${g.espnId ?? g.game.slug}|${playerId}`);
   const edges: Edge[] = ahead
     .flatMap((g) =>
       g.fb!.players
@@ -759,6 +787,7 @@ async function FirstBasketWeek({ season }: { season: number }) {
         .map((x): Edge => {
           const tipTeam = g.fb!.tip >= 0.5 ? g.fb!.home : g.fb!.away;
           return {
+            staked: !!stakeOf(g, x.id),
             key: `${g.game.slug}|${x.id}`,
             player: x.name,
             game: `${g.away} at ${g.home}`,
@@ -789,6 +818,9 @@ async function FirstBasketWeek({ season }: { season: number }) {
   const rows: GameRowData[] = open.map((g) => {
     const b = g.fb!;
     const e = b.players.filter((x) => x.edge);
+    // A locked bet stays a bet after DraftKings moves its price, edge or not.
+    const bet = b.players.map((x) => stakeOf(g, x.id)).find((x) => x);
+    const tracked = e.filter((x) => !stakeOf(g, x.id)).length;
     const tipTeam = b.tip >= 0.5 ? b.home : b.away;
     return {
       key: g.game.slug,
@@ -802,12 +834,35 @@ async function FirstBasketWeek({ season }: { season: number }) {
         ["Likeliest", `${b.players[0].name.split(" ").slice(-1)[0]} ${pct(b.players[0].p)}`],
         ["Edges", `${e.length}`],
       ],
-      read: e.length ? [`${e.length} tracked · no stake`, s.readTrack] : ["No edges", s.readPass],
+      read: bet
+        ? [`Bet ${(bet.player ?? "").split(" ").filter((w) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).slice(-1)[0] ?? ""} · ${bet.stake}u${tracked ? ` · ${tracked} tracked` : ""}`, s.readBet]
+        : e.length
+          ? [`${e.length} tracked · no stake`, s.readTrack]
+          : ["No edges", s.readPass],
       body: <FbTable b={b} game={g.espnId ?? g.game.slug} />,
     };
   });
+  const etTime = (iso: string) => new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+  const fbDay = today.fb;
+  const boxBets: BoxBet[] = fbBets.map((b) => ({ key: stakedKey(b), kickoff: b.kickoff, bet: stakedRef(b), pick: b.pick, sub: boxSub(b.game, b.kickoff), stake: b.stake, priceText: b.priceText, stakeNote: b.stakeNote }));
+  const boxNote = [
+    fbDay?.locked
+      ? `Today's ${boxBets.length === 1 ? "pick" : "picks"} locked at ${etTime(fbDay.locksAt)} ET: the top 2 by our chance, one per game. They stay bets if DraftKings moves the price (shown as "now").`
+      : fbDay
+        ? `Today's top 2 lock at ${etTime(fbDay.locksAt)} ET (5 PM, or an hour before an earlier first tip). Nothing to bet before then.`
+        : null,
+    sentRec.w + sentRec.l ? `Sent bets since ${FB_DAILY_FROM.slice(5).replace("-", "/")}: ${sentRec.w}-${sentRec.l}, ${sentRec.units >= 0 ? "+" : "−"}${Math.abs(sentRec.units).toFixed(2)}u at the stake and price sent.` : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <section className={s.section} aria-labelledby="fb-week">
+      <BetsBox
+        label="Today's First Basket bets"
+        bets={boxBets}
+        empty={fbDay && !fbDay.locked ? `Today's picks lock at ${etTime(fbDay.locksAt)} ET.` : "No First Basket bets left today."}
+        note={boxNote || undefined}
+      />
       <Hero
         eyebrow={`NBA First Basket · ${ahead.length} game${ahead.length === 1 ? "" : "s"} ahead`}
         title={<span id="fb-week">{v.fb.learning.entries.some((e) => e.status === "active") ? "First Basket bets live" : "No First Basket bets yet"}</span>}

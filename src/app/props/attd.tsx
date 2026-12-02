@@ -17,6 +17,10 @@ import { tvByEvent } from "@/lib/live/espn";
 import s from "../picks/picks.module.css";
 import { StakingBlock, betRecordTile } from "./learning";
 import { PopLink } from "@/components/hh/PopLink";
+import { stakedPropsToday } from "@/lib/props/staked";
+import type { StakedBet } from "@/lib/props/staked-core";
+import { BetsBox, boxSub, type BoxBet } from "@/components/hh/BetsBox";
+import { stakedKey, stakedRef } from "@/lib/today/book-actions";
 import { footballGameHref, playerPropHref } from "../picks/hrefs";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -418,8 +422,13 @@ export async function AttdWeek({ season }: { season: number }) {
     };
   });
   const anytime = summarizeAttd(graded).edges.bySide.anytime;
+  // The bets box on top (Jack, 2026-12-02): the same staked list Today and the pushes read.
+  const attdBets: BoxBet[] = (await stakedPropsToday(new Date(now)).catch(() => ({ bets: [] as StakedBet[] }))).bets
+    .filter((b) => b.sectionName === "NFL Anytime TD")
+    .map((b) => ({ key: stakedKey(b), kickoff: b.kickoff, bet: stakedRef(b), pick: b.pick, sub: boxSub(b.game, b.kickoff), stake: b.stake, priceText: b.priceText, stakeNote: b.stakeNote }));
   return (
     <section className={s.section} aria-labelledby="attd-week">
+      <BetsBox label="Anytime TD bets" bets={attdBets} empty="No Anytime TD bets today. They show here on game day, once a live slice keeps a player." />
       <ParlayToday season={season} week={v.week} />
       <NightToday season={season} week={v.week} />
       <div className={s.pageFrame}>

@@ -26,6 +26,10 @@ import { FRESH_LEAD_MS, applyFresh, freshKey, pricedAttd, pricedProps, repriceAt
 import { loadFreshQuotes } from "./fresh";
 import { attdStakedBets, fbStaked, kotcStaked, lottoStaked, nbaPicksStaked, ourFtdStaked, ourPropsStaked, samFtdStaked, sizeStakes, systemStaked, tidy, limitProps, type LiveEntry, type StakedBet } from "./staked-core";
 import type { SchemeId } from "./staking";
+import { fbLocked } from "./fb-lock";
+
+/** First Basket's top-2-a-day rule starts with this slate (Jack chose it 2026-12-02; that night's bets were already sent). */
+export const FB_DAILY_FROM = "2026-12-03";
 
 export type { StakedBet } from "./staked-core";
 
@@ -50,6 +54,8 @@ export interface StakedToday {
   bets: StakedBet[];
   /** Sections that couldn't be read; their bets are missing, not absent. */
   problems: string[];
+  /** First Basket's daily picks: when they lock (ISO) and whether they have. Absent when the section isn't live. */
+  fb?: { locksAt: string; locked: boolean };
 }
 
 /** Every prop a live learner slice bets today and that hasn't started, across all prop sections. */
@@ -85,6 +91,7 @@ export async function stakedPropsToday(at = new Date(), opts: { since?: Date } =
     }
   };
   const labels = (id: string) => Object.fromEntries((E.get(id) ?? []).map((e) => [e.id, e.label]));
+  let fbDay: StakedToday["fb"];
 
   const nbaBoard = on(OUR_SECTION.nbaProps) || on(OUR_SECTION.nbaFirstBasket) || on(SECTIONS.nbaLotto) || on(SECTIONS.nbaKotc) ? getOurNbaView(nba, at).then((v) => v.board) : null;
   const ftdView = on(OUR_SECTION.nflFirstTd) || on(SECTIONS.nflAttd) ? getOurFtdView(nfl) : null;
@@ -127,7 +134,18 @@ export async function stakedPropsToday(at = new Date(), opts: { since?: Date } =
     on(OUR_SECTION.nbaProps)
       ? guard("NBA props", async () => ourPropsStaked({ section: OUR_SECTION.nbaProps, sectionName: "NBA props", sport: "NBA", boards: (await nbaBoard)!, entries: E.get(OUR_SECTION.nbaProps)!, now, today, cardGames: 3, href: "/props?m=nba" }))
       : [],
-    on(OUR_SECTION.nbaFirstBasket) ? guard("NBA First Basket", async () => fbStaked({ boards: (await nbaBoard)!, entries: E.get(OUR_SECTION.nbaFirstBasket)!, now, today, section: OUR_SECTION.nbaFirstBasket })) : [],
+    on(OUR_SECTION.nbaFirstBasket)
+      ? guard("NBA First Basket", async () => {
+          const boards = (await nbaBoard)!;
+          const args = { boards, entries: E.get(OUR_SECTION.nbaFirstBasket)!, today, section: OUR_SECTION.nbaFirstBasket };
+          // Before the top-2 rule starts: one per game, as found (fbStaked).
+          if (today < FB_DAILY_FROM) return fbStaked({ ...args, now });
+          // Top 2 a day, picked once and locked (lib/props/fb-daily.ts). Candidates at the real time; the list kept past tip like the rest.
+          const l = await fbLocked({ today, at, boards, cands: fbStaked({ ...args, now: at }) });
+          fbDay = { locksAt: l.locksAt, locked: l.locked };
+          return l.bets.filter((b) => Date.parse(b.kickoff) > now.getTime());
+        })
+      : [],
     on(SECTIONS.nbaLotto)
       ? guard("NBA lottos", async () => {
           const rungs = rungsOf((await nbaBoard)!);
@@ -177,7 +195,7 @@ export async function stakedPropsToday(at = new Date(), opts: { since?: Date } =
     if (c?.state === "pending" && Date.parse(b.kickoff) > at.getTime() && Date.parse(b.kickoff) < late) return [`not pushed: ${b.pick}: fresh price check still pending`];
     return [];
   });
-  return { bets, problems: [...problems, ...cut.map((c) => `not staked: ${c}`), ...held] };
+  return { bets, problems: [...problems, ...cut.map((c) => `not staked: ${c}`), ...held], ...(fbDay ? { fb: fbDay } : {}) };
 }
 
 type NflOurs = { boards: Awaited<ReturnType<typeof getOurNflView>>["board"]; venom?: Awaited<ReturnType<typeof loadVenomProps>> };
@@ -251,5 +269,5 @@ export async function stakedNbaToday(now = new Date()): Promise<StakedToday> {
 /** Both: today's staked props and NBA bets, soonest first. */
 export async function stakedToday(now = new Date()): Promise<StakedToday> {
   const [p, n] = await Promise.all([stakedPropsToday(now), stakedNbaToday(now)]);
-  return { bets: tidy([...p.bets, ...n.bets]), problems: [...p.problems, ...n.problems] };
+  return { bets: tidy([...p.bets, ...n.bets]), problems: [...p.problems, ...n.problems], ...(p.fb ? { fb: p.fb } : {}) };
 }

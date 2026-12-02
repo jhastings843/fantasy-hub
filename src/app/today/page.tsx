@@ -12,13 +12,9 @@ import { forwardNote, totalsForwardNote, totalsStakes } from "@/lib/picks/forwar
 import { matches, tierStakes } from "@/lib/picks/engine";
 import { getNbaPicksView } from "@/lib/picks/nba-track-store";
 import { nbaGameHref, readGame } from "../picks/nba/NbaView";
-import { findGame, scoreboard, type LiveGame, type LiveSport } from "@/lib/live/espn";
-import { cookies } from "next/headers";
-import { SESSION_COOKIE, validToken } from "@/lib/auth/session";
-import { loadShop } from "@/lib/picks/shop-store";
-import { SHOP_FRESH_MIN } from "@/lib/picks/shop";
-import { betLinks, shopGame, type BetRef, type BookLink } from "@/lib/today/bet-links";
-import { loadPlaced } from "@/lib/today/placed";
+import { findGame, scoreboard, type LiveSport } from "@/lib/live/espn";
+import type { BetRef, BookLink } from "@/lib/today/bet-links";
+import { stakedRef, withBookActions } from "@/lib/today/book-actions";
 import { BetActions } from "./BetActions";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { TeamLogo, type LogoLeague } from "@/components/TeamLogo";
@@ -205,8 +201,7 @@ function stakedSlips(bets: StakedBet[], now: number): Slip[] {
     const [away, home] = b.game.split(" at ");
     const league: LogoLeague = b.sport === "NBA" ? "nba" : "nfl";
     // NBA picks are spreads with a side; props have no one-tap slip, so they open the game.
-    const spread = b.market === "Spread" && (b.side === "home" || b.side === "away") && b.line !== undefined;
-    const bet: Slip["bet"] = away && home ? (spread ? { sport: league, away, home, market: "spread", side: b.side as "home" | "away", line: b.line } : { sport: league, away, home, market: "game" }) : undefined;
+    const bet = stakedRef(b);
     return {
       ...(bet ? { bet } : {}),
       key: `staked-${b.id}`,
@@ -418,7 +413,10 @@ export default async function TodayPage() {
   const live = [...football.filter((x) => x.state === "live"), ...nbaLive, ...staked.filter((x) => x.state === "live")];
   const liveSorted = [...live.filter((x) => x.kind === "issued"), ...live.filter((x) => x.kind !== "issued")];
   // Bets still to place get book buttons and a Placed tick (Jack, 2026-12-02); placed ones drop below the rest.
-  const { slips: nextSlips, canMark } = await withBookActions([...football.filter((x) => x.state === "next"), ...staked.filter((x) => x.state === "next")], nowDate);
+  // Only issued bets get buttons; tracked and ready-to-send rows pass through untouched.
+  const pending = [...football.filter((x) => x.state === "next"), ...staked.filter((x) => x.state === "next")];
+  const { items: acted, canMark } = await withBookActions(pending.filter((x) => x.kind === "issued"), nowDate);
+  const nextSlips = [...acted, ...pending.filter((x) => x.kind !== "issued")];
   const next = nextSlips.sort((a, b) => Number(!!a.placed) - Number(!!b.placed) || a.kickoff.localeCompare(b.kickoff));
   const toPlace = next.filter((x) => x.kind === "issued");
   const placedCount = toPlace.filter((x) => x.placed).length;
@@ -620,38 +618,6 @@ export default async function TodayPage() {
       </Section>
     </main>
   );
-}
-
-/**
- * Book buttons and the Placed tick for issued bets not yet started. DraftKings
- * links ride ESPN's scoreboard (one cached read per sport that has a bet);
- * FanDuel's come from the latest fresh price-shopping read (football only).
- * Every read fails soft: no link is better than no page.
- */
-async function withBookActions(slips: Slip[], now: Date): Promise<{ slips: Slip[]; canMark: boolean }> {
-  const want = slips.filter((x) => x.kind === "issued");
-  const sports = [...new Set(want.flatMap((x) => (x.bet ? [x.bet.sport] : [])))];
-  const leagues = sports.filter((s): s is "nfl" | "cfb" => s === "nfl" || s === "cfb");
-  const [boards, shops, placed, canMark] = await Promise.all([
-    Promise.all(sports.map(async (s) => [s, await scoreboard(s).catch((): LiveGame[] => [])] as const)),
-    Promise.all(leagues.map(async (l) => [l, await loadShop(l).catch(() => null)] as const)),
-    loadPlaced(want.map((x) => x.key)),
-    (async () =>
-      (process.env.NODE_ENV === "development" && !process.env.HH_SESSION_SECRET) ||
-      validToken(process.env.HH_SESSION_SECRET, (await cookies()).get(SESSION_COOKIE)?.value).catch(() => false))(),
-  ]);
-  const boardOf = new Map(boards);
-  const shopOf = new Map(shops.map(([l, r]) => [l, r && now.getTime() - Date.parse(r.at) <= SHOP_FRESH_MIN * 60_000 ? r.games : undefined]));
-  return {
-    canMark,
-    slips: slips.map((x) => {
-      if (x.kind !== "issued" || !x.bet) return x;
-      const b = x.bet;
-      const game = findGame(boardOf.get(b.sport) ?? [], b.sport, b.away, b.home);
-      const shop = b.sport === "nfl" || b.sport === "cfb" ? shopGame(shopOf.get(b.sport), b.away, b.home, x.kickoff) : undefined;
-      return { ...x, links: betLinks(game, shop, b), placed: placed.has(x.key) };
-    }),
-  };
 }
 
 /** Something big from the last 3 hours (lib/today/spotlight.ts). */
