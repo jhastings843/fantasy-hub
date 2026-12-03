@@ -95,8 +95,6 @@ interface Slip {
   bet?: BetRef & { sport: LiveSport; away: string; home: string };
   /** One-tap book buttons, filled in on the page. */
   links?: BookLink[];
-  /** Jack marked it placed at a book. */
-  placed?: boolean;
 }
 
 /** Said once under Next up rather than on every row that is waiting to send. */
@@ -242,7 +240,7 @@ function Logos({ x, size = 28 }: { x: Slip; size?: number }) {
 }
 
 /** One bet on a hairline row, team colour on the edge. The row opens the game pop-up; the staking note waits behind Why. */
-function BetRow({ x, canMark = false }: { x: Slip; canMark?: boolean }) {
+function BetRow({ x }: { x: Slip }) {
   const edgeTeam = x.logos.teams.length === 1 ? x.logos.teams[0].team : undefined;
   const k = KIND[x.kind];
   const body = (
@@ -270,7 +268,7 @@ function BetRow({ x, canMark = false }: { x: Slip; canMark?: boolean }) {
     </div>
   );
   return (
-    <div className={`border-b border-hh-line last:border-b-0 ${x.placed ? "opacity-60" : ""}`}>
+    <div className="border-b border-hh-line last:border-b-0">
       <TeamEdge league={x.logos.league} team={edgeTeam}>
         {x.href ? (
           // The whole row opens the game pop-up (Jack, 2026-10-31: "click a bet from any sport and get the full picture").
@@ -280,7 +278,7 @@ function BetRow({ x, canMark = false }: { x: Slip; canMark?: boolean }) {
         ) : (
           body
         )}
-        {x.state === "next" && x.kind === "issued" && <BetActions slipKey={x.key} links={x.links ?? []} placed={!!x.placed} canMark={canMark} label={x.pick} />}
+        {x.state === "next" && x.kind === "issued" && <BetActions links={x.links ?? []} label={x.pick} />}
         {((x.note && x.note !== READY_NOTE && !x.note.startsWith("Early look")) || x.kind === "tracked") && (
           <Disclosure summary="Why" className="-mt-1">
             {x.note ?? "Tracked at the saved price. No stake."}
@@ -292,7 +290,7 @@ function BetRow({ x, canMark = false }: { x: Slip; canMark?: boolean }) {
 }
 
 /** The best bet, in the one box on the screen: teams, our numbers against the market, the cover chance, the call. */
-function BetSpot({ x, canMark }: { x: Slip; canMark: boolean }) {
+function BetSpot({ x }: { x: Slip }) {
   const l = x.lines;
   const models = [l?.sam, l?.david].filter((v): v is number => v !== undefined);
   const avg = models.length ? models.reduce((a, b) => a + b, 0) / models.length : undefined;
@@ -333,9 +331,9 @@ function BetSpot({ x, canMark }: { x: Slip; canMark: boolean }) {
           reason={edge !== undefined && models.length === 2 ? `Sam and David average ${Math.abs(edge).toFixed(1)} points ${edge >= 0 ? "past" : "short of"} the market.` : undefined}
         />
       </div>
-      {x.kind === "issued" && x.state === "next" && (
+      {x.kind === "issued" && x.state === "next" && !!x.links?.length && (
         <div className="-mb-3 mt-3 [&>div]:pl-0">
-          <BetActions slipKey={x.key} links={x.links ?? []} placed={!!x.placed} canMark={canMark} label={x.pick} />
+          <BetActions links={x.links} label={x.pick} />
         </div>
       )}
       {(x.note || x.tier) && (
@@ -412,20 +410,18 @@ export default async function TodayPage() {
   const watching = reports.flatMap(watchingSlips).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   const live = [...football.filter((x) => x.state === "live"), ...nbaLive, ...staked.filter((x) => x.state === "live")];
   const liveSorted = [...live.filter((x) => x.kind === "issued"), ...live.filter((x) => x.kind !== "issued")];
-  // Bets still to place get book buttons and a Placed tick (Jack, 2026-12-02); placed ones drop below the rest.
+  // Bets still to place get book buttons (Jack, 2026-12-02).
   // Only issued bets get buttons; tracked and ready-to-send rows pass through untouched.
   const pending = [...football.filter((x) => x.state === "next"), ...staked.filter((x) => x.state === "next")];
-  const { items: acted, canMark } = await withBookActions(pending.filter((x) => x.kind === "issued"), nowDate);
+  const { items: acted } = await withBookActions(pending.filter((x) => x.kind === "issued"), nowDate);
   const nextSlips = [...acted, ...pending.filter((x) => x.kind !== "issued")];
-  const next = nextSlips.sort((a, b) => Number(!!a.placed) - Number(!!b.placed) || a.kickoff.localeCompare(b.kickoff));
-  const toPlace = next.filter((x) => x.kind === "issued");
-  const placedCount = toPlace.filter((x) => x.placed).length;
+  const next = nextSlips.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   const liveStakes = live.filter((x) => x.kind === "issued");
   const issuedNext = next.filter((x) => x.kind === "issued");
   const readyNext = next.filter((x) => x.kind === "ready");
 
-  // The spotlight: the biggest issued bet not yet started or placed (soonest breaks ties), else one ready to send.
-  const betSpot = [...issuedNext.filter((x) => !x.placed)].sort((a, b) => (b.stake ?? 0) - (a.stake ?? 0) || a.kickoff.localeCompare(b.kickoff))[0] ?? readyNext[0] ?? null;
+  // The spotlight: the biggest issued bet not yet started (soonest breaks ties), else one ready to send.
+  const betSpot = [...issuedNext].sort((a, b) => (b.stake ?? 0) - (a.stake ?? 0) || a.kickoff.localeCompare(b.kickoff))[0] ?? readyNext[0] ?? null;
   // Something big in the last 3 hours takes the box; otherwise the bet keeps it (claims never do).
   const news = bigNews(
     [...(nflProducts ?? []), ...(nbaProducts ?? [])].map((p) => ({ name: p.name, href: "/props", journal: p.learning.journal ?? [] })),
@@ -493,7 +489,7 @@ export default async function TodayPage() {
 
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-8">
-          {news ? <NewsSpot n={news} /> : spot ? <BetSpot x={spot} canMark={canMark} /> : <QuietSpot />}
+          {news ? <NewsSpot n={news} /> : spot ? <BetSpot x={spot} /> : <QuietSpot />}
 
           <Section
             id="t-live"
@@ -511,9 +507,9 @@ export default async function TodayPage() {
           <Section
             id="t-next"
             label="Next up"
-            aside={<Num>{`${next.reduce((a, x) => a + (x.kind === "issued" ? (x.stake ?? 0) : 0), 0)}u issued${canMark && toPlace.length ? ` · ${placedCount} of ${toPlace.length} placed` : ", not started"}`}</Num>}
+            aside={<Num>{`${next.reduce((a, x) => a + (x.kind === "issued" ? (x.stake ?? 0) : 0), 0)}u issued, not started`}</Num>}
           >
-            {nextRest.length ? nextRest.map((x) => <BetRow key={x.key} x={x} canMark={canMark} />) : <Empty>{spot ? "That's the only bet waiting." : "No issued bets are waiting to start."}</Empty>}
+            {nextRest.length ? nextRest.map((x) => <BetRow key={x.key} x={x} />) : <Empty>{spot ? "That's the only bet waiting." : "No issued bets are waiting to start."}</Empty>}
             {next.some((x) => x.note === READY_NOTE) && <p className="mt-3 text-xs leading-relaxed text-hh-muted">{`"Not sent" bets: ${READY_NOTE.replace("Not sent yet: it", "each")}`}</p>}
             {next.some((x) => x.note?.startsWith("Early look")) && <p className="mt-2 text-xs leading-relaxed text-hh-muted">An early look is sized now and locks at that morning&apos;s price, the time shown in gold.</p>}
           </Section>

@@ -6,7 +6,7 @@ import { withBookActions, type Actionable } from "@/lib/today/book-actions";
 // The bets box on top of each betting page (Jack, 2026-12-02: "any bet for
 // anytime touchdown, for first basket, for spreads, it should always be a box at
 // the top of that specific page"). Every live bet the page's market makes,
-// not yet started, with its book button and the Placed tick shared with Today.
+// not yet started, with its book buttons.
 
 export interface BoxBet extends Actionable {
   pick: string;
@@ -25,20 +25,19 @@ export const boxSub = (game: string, kickoff: string) => `${game} · ${time(kick
 export async function BetsBox({ label, bets, empty, note }: { label: string; bets: BoxBet[]; empty: ReactNode; note?: ReactNode }) {
   const now = new Date();
   const open = bets.filter((b) => Date.parse(b.kickoff) > now.getTime());
-  const { items, canMark } = await withBookActions(open, now);
-  const sorted = [...items].sort((a, b) => Number(!!a.placed) - Number(!!b.placed) || a.kickoff.localeCompare(b.kickoff));
-  const placed = sorted.filter((b) => b.placed).length;
+  const { items } = await withBookActions(open, now);
+  const sorted = [...items].sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   const units = sorted.reduce((a, b) => a + b.stake, 0);
   return (
     <Spotlight
       label={label}
-      aside={sorted.length ? <Num>{`${+units.toFixed(2)}u · ${sorted.length} ${sorted.length === 1 ? "bet" : "bets"}${canMark ? ` · ${placed} placed` : ""}`}</Num> : undefined}
+      aside={sorted.length ? <Num>{`${+units.toFixed(2)}u · ${sorted.length} ${sorted.length === 1 ? "bet" : "bets"}`}</Num> : undefined}
       className="mb-6"
     >
       {sorted.length ? (
         <ul className="flex flex-col">
           {sorted.map((b) => (
-            <li key={b.key} className={`border-b border-hh-line last:border-b-0 ${b.placed ? "opacity-60" : ""}`}>
+            <li key={b.key} className="border-b border-hh-line pb-2.5 last:border-b-0">
               <div className="flex items-baseline justify-between gap-3 pt-2.5">
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold text-hh-ink">{b.pick}</p>
@@ -49,9 +48,11 @@ export async function BetsBox({ label, bets, empty, note }: { label: string; bet
                   <Num className="text-xs text-hh-muted">{b.priceText}</Num>
                 </div>
               </div>
-              <div className="mt-2 [&>div]:pl-0">
-                <BetActions slipKey={b.key} links={b.links ?? []} placed={!!b.placed} canMark={canMark} label={b.pick} />
-              </div>
+              {!!b.links?.length && (
+                <div className="mt-2 [&>div]:pb-0 [&>div]:pl-0">
+                  <BetActions links={b.links} label={b.pick} />
+                </div>
+              )}
             </li>
           ))}
         </ul>

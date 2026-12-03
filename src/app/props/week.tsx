@@ -849,7 +849,7 @@ async function FirstBasketWeek({ season }: { season: number }) {
     fbDay?.locked
       ? `Today's ${boxBets.length === 1 ? "pick" : "picks"} locked at ${etTime(fbDay.locksAt)} ET: the top 2 by our chance, one per game. They stay bets if DraftKings moves the price (shown as "now").`
       : fbDay
-        ? `Today's top 2 lock at ${etTime(fbDay.locksAt)} ET (5 PM, or an hour before an earlier first tip). Nothing to bet before then.`
+        ? "The top 2 by our chance, one per game, picked once and kept all night. An hour before the first tip when a game starts before 6 PM."
         : null,
     sentRec.w + sentRec.l ? `Sent bets since ${FB_DAILY_FROM.slice(5).replace("-", "/")}: ${sentRec.w}-${sentRec.l}, ${sentRec.units >= 0 ? "+" : "−"}${Math.abs(sentRec.units).toFixed(2)}u at the stake and price sent.` : null,
   ]

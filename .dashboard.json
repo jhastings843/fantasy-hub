@@ -7,7 +7,6 @@
   "next_steps": [
     "Dec 3 after 5 PM ET: check the FB box shows exactly 2 locked picks, one push each, the 5 PM email lists the same 2, and nothing new gets pushed later",
     "After ~4 weeks of top-2 days: compare the sent-bets record on the FB tab with the backtest (64% a bet); the sample was 74 bets",
-    "Jack: tap Mark placed on a real bet from an unlocked phone to confirm the save works live",
     "After the next NFL/CFB game-day shop read: confirm FanDuel buttons appear and the read cost stayed 2 credits with includeLinks",
     "Check /status Sam CBB green tomorrow and that cbb:sam* slices registered after the next CBB review",
     "Watch First Basket one-per-game bets on Today (should be at most 1 per game); fb:tiptop still collecting.",
@@ -24,8 +23,9 @@
   "blockers": [
     "Dah Chopped drop TIME is still unknown. Jack confirmed the chopped roster goes to WAIVERS (not open free agency), which is what the advisor assumes, but the commissioner has not said when he force-drops it. The email currently goes out Tuesday morning; FAAB_EMAIL_DAY changes that with no deploy once he answers."
   ],
-  "last_worked": "2026-12-02",
+  "last_worked": "2026-12-03",
   "notes": [
+    "2026-12-03: Removed the Mark placed button everywhere (Today, bets boxes); book buttons stay.",
     "2026-12-02 (eve): Jack got 10 FB pushes for 6 live bets: 3 dropped when DK shortened the price (Reaves, George, Booker), Ingram swapped for Strus. Backtest scripts/fb-fewer-bets-backtest.mts (308 games, 1u flat, in-sample): one per game 5.0/day +75.9u; top 2 a day by our chance 1.9/day +47.0u, 64% a bet, + in both halves. Jack chose top 2 a day, one send at 5 PM ET (or 1h before an earlier first tip), locked: lib/props/fb-daily.ts + fb-lock.ts (Redis staked:v1:fb-sent:{date}), FB_DAILY_FROM 2026-12-03. Sent bets graded on their own on the FB tab. FB game rows now show the staked bet (were hardcoded 'tracked · no stake'). BetsBox on FB, ATTD, Spreads, Totals.",
     "2026-12-02: Today one-tap betting: DraftKings slip links from ESPN's scoreboard (spreads/totals open with the bet on the slip, props open the DK game page, 'now -4' when DK moved off our number), FanDuel links from the shop read (includeLinks, unverified until the next football game-day read), Mark placed tick (Redis today:v1:placed:*, unlock cookie, placed sink below). 49fcbd0, deployed.",
     "2026-12-01: Money > Phil: two folded what-if sections (Kelly sizing, forced top 3 a day) from trade-bot phil_whatif (061d182, pushed).",

@@ -1,3 +1,6 @@
+# 2026-12-03: Mark placed removed (Jack: "remove the mark placed button")
+- Deleted app/today/actions.ts and lib/today/placed.ts; BetActions is book links only; no placed counts, dimming or re-sorting on Today or BetsBox; withBookActions returns { items } only. Old today:v1:placed:* keys expire on their own (5-day TTL).
+
 # 2026-12-02 (eve): First Basket top 2 a day, locked; bets box on each betting page
 - Jack: "it says no stake but it staked 3 bets?" The FB tab's game rows were hardcoded "N tracked · no stake" (written before FB went live) and its edge cards never marked a staked bet. Now both read stakedPropsToday (same list as Today and the pushes). Gotcha: limitProps renames bet ids to `prop|NBA|game|pick`; the collector's id is in `src` (fbRef() in lib/props/fb-daily.ts).
 - Jack: "only shows 6 bets but I've gotten way more". Redis notify:v1:staked:* showed 10 FB pushes for Dec 2's slate: Reaves (LAL at NO), George (CHA at BOS), Booker (SAC at PHX) dropped later because DK shortened their prices (+479/+535/+496, edge gone at the new price); Ingram swapped for Strus in MIN at LAC. Bets were pushed then silently withdrawn.
