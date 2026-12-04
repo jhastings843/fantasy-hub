@@ -33,10 +33,10 @@ function BrakeTrack({ d }: { d: DaytradeBot }) {
   const at = (v: number) => `${Math.min(100, Math.max(0, (v / top) * 100))}%`;
   const fill = d.equity >= d.start ? "var(--pos)" : d.equity - d.floor < (d.start - d.floor) / 3 ? "var(--neg)" : "color-mix(in srgb, var(--neg) 55%, var(--track))";
   return (
-    <div className={m.botTrack} role="img" aria-label={`Balance ${usd(d.equity)}, start ${usd(d.start)}, brake at ${usd(d.floor)}`}>
+    <div className={m.botTrack} role="img" aria-label={`Balance ${usd(d.equity)}, deposited ${usd(d.start)}, brake at ${usd(d.floor)}`}>
       <span className={m.botFill} style={{ width: at(d.equity), background: fill }} />
       <span className={`${m.botMark} ${m.botBrake}`} style={{ left: at(d.floor) }}><span>{`brake ${usd(d.floor)}`}</span></span>
-      <span className={m.botMark} style={{ left: at(d.start) }}><span>{`start ${usd(d.start)}`}</span></span>
+      <span className={m.botMark} style={{ left: at(d.start) }}><span>{`deposited ${usd(d.start).replace(".00", "")}`}</span></span>
       <span className={`${m.botMark} ${m.botNow}`} style={{ left: at(d.equity) }}><span>{usd(d.equity)}</span></span>
     </div>
   );
@@ -59,15 +59,15 @@ export function BotPanel({ d }: { d: DaytradeBot }) {
           <span className={`${s.readChip} ${st.cls}`}>{st.chip}</span>
         </div>
         <p className={m.sub}>
-          {`$200 from Fidelity, run by trade-bot on Railway. ${st.line}`}
+          {`Funded from Fidelity ($200 to start, then $25 a week), run by trade-bot on Railway. ${st.line}`}
           {d.lane && <><br />{`Strategy: ${d.lane.label}.`}</>}
         </p>
 
         <Stats
           label="Alpaca bot at a glance"
           items={[
-            { k: d.mode === "live" ? "Balance" : "Paper balance", v: usd(d.equity), sub: `${pct(ret)} from ${usd(d.start, false).replace(".00", "")}`, tone: ret > 0 ? "up" : ret < 0 ? "down" : undefined },
-            { k: "Above the brake", v: usd(d.equity - d.floor), sub: `stops at ${usd(d.floor).replace(".00", "")}` },
+            { k: d.mode === "live" ? "Balance" : "Paper balance", v: usd(d.equity), sub: `${pct(ret)} on ${usd(d.start).replace(".00", "")} ${d.mode === "live" ? "deposited" : "of play money"}`, tone: ret > 0 ? "up" : ret < 0 ? "down" : undefined },
+            { k: "Above the brake", v: usd(d.equity - d.floor), sub: `stops at ${usd(d.floor).replace(".00", "")}, 25% of deposits` },
             {
               k: "Today",
               v: d.today.holding ? `Holding ${d.today.holding}` : todayTrips.length ? usd(todayPnl, true) : "Flat",
