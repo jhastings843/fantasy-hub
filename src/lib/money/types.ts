@@ -289,7 +289,11 @@ export interface DaytradeBot {
   start: number;
   floor: number;
   equity: number;
-  liveAccount: { equity: number; dayChange: number; asOf: string } | null;
+  liveAccount: { equity: number; dayChange: number; asOf: string; funded?: number } | null;
+  /** Bet size now (1 or 1.25), the balance where 1.25x starts, and the max. Missing before 2026-12-04 evening. */
+  lever?: number;
+  leverFrom?: number;
+  leverMax?: number;
   lane: { key: string; label: string; since: string | null; why: string | null } | null;
   pickStats: { n: number; t: number; allIn200: number; allInMaxDD: number; holdoutAllIn200: number; holdoutMaxDD?: number } | null;
   today: { day: string | null; holding: string | null; fills: DaytradeFill[] };

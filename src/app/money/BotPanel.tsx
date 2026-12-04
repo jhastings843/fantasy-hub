@@ -61,6 +61,11 @@ export function BotPanel({ d }: { d: DaytradeBot }) {
         <p className={m.sub}>
           {`Funded from Fidelity ($200 to start, then $25 a week), run by trade-bot on Railway. ${st.line}`}
           {d.lane && <><br />{`Strategy: ${d.lane.label}.`}</>}
+          {d.leverFrom != null && (
+            <><br />{d.lever && d.lever > 1
+              ? `Betting ${d.lever}x the balance (borrowed intraday from Alpaca, always sold by 3:55pm).`
+              : `Betting 1x the balance; ${d.leverMax ?? 1.25}x once it reaches ${usd(d.leverFrom).replace(".00", "")}.`}</>
+          )}
         </p>
 
         <Stats
