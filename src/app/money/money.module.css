@@ -352,3 +352,12 @@
 .satBetWhy { font-size: 13px; line-height: 1.45; color: var(--ink2); }
 .satBetNow { font-size: 12.5px; color: var(--mute); }
 .satRetro { display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--surface2); }
+
+/* Alpaca day-trade bot (BotPanel.tsx): balance between the $50 brake and the high-water mark */
+.botTrack { position: relative; height: 10px; border-radius: 5px; background: var(--track); margin: 18px 0 20px; }
+.botFill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; }
+.botMark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink2); }
+.botMark span { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-family: var(--font-plex-mono), monospace; font-size: 10.5px; color: var(--mute); white-space: nowrap; }
+.botMark.botBrake { background: var(--neg); }
+.botMark.botBrake span { color: var(--neg); }
+.botMark.botNow span { top: -17px; color: var(--ink); font-weight: 600; }

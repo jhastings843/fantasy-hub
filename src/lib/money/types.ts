@@ -264,12 +264,42 @@ export interface MoneySnapshot {
   /** The intraday desk (trade-bot tradebot/intraday.py export()): opening-range breakouts on 5-minute bars,
    *  filtered by the Time Machine. Its own $100,000 paper book. Missing before 2026-10-28; `{ error }` if the desk failed. */
   intraday?: Intraday | null;
+  /** The $200 Alpaca day-trade bot on Railway (trade-bot tradebot/daytrade.py export(), pulled by
+   *  scripts/daytrade_pull.sh). Missing before 2026-12-04. */
+  daytradeBot?: DaytradeBot | null;
   /** The paper options book (trade-bot tradebot/options_book.py desk()). Missing before 2026-11-07. */
   options?: OptionsDesk | null;
   /** What research-switch read each morning (trade-bot tradebot/research_switch.py). Missing before 2026-11-07. */
   researchSwitch?: ResearchSwitch | null;
   /** Each desk's last finished check, from trade-bot data/checks.json (tradebot/activity.py). Missing before 2026-11-09. */
   checks?: Record<string, { at: string; text: string }> | null;
+}
+
+export interface DaytradeFill { at: string; side: "buy" | "sell"; symbol: string; notional?: number; qty?: number; value?: number }
+export interface DaytradeTrip { day: string; symbol: string; in: string; out: string; cost: number | null; proceeds: number | null; pnl: number | null }
+export interface DaytradeBoardRow { key: string; label: string; n: number; meanBp: number | null; t: number; passed: boolean }
+
+/** trade-bot tradebot/daytrade.py export(). `mode` paper = the dry run before real money; `equity` is the paper
+ *  balance in paper mode and the Alpaca account in live mode. */
+export interface DaytradeBot {
+  asOf: string;
+  mode: "paper" | "live" | "off";
+  killed: boolean;
+  goliveSince: string | null;
+  start: number;
+  floor: number;
+  equity: number;
+  liveAccount: { equity: number; dayChange: number; asOf: string } | null;
+  lane: { key: string; label: string; since: string | null; why: string | null } | null;
+  pickStats: { n: number; t: number; allIn200: number; allInMaxDD: number; holdoutAllIn200: number; holdoutMaxDD?: number } | null;
+  today: { day: string | null; holding: string | null; fills: DaytradeFill[] };
+  days: { day: string; mode: string; start: number | null; end: number | null }[];
+  trades: DaytradeTrip[];
+  board: DaytradeBoardRow[];
+  forwardDays: number;
+  variants: number;
+  passedCount: number;
+  learner: { date: string; action: string; why?: string | null; to?: string | null } | null;
 }
 
 export interface OptionsDesk {
@@ -883,6 +913,7 @@ export function isSnapshot(x: unknown): x is MoneySnapshot {
     && s.books.every((b) => typeof b.id === "string" && Array.isArray(b.curve) && Array.isArray(b.positions))
     && (s.phil === null || typeof s.phil === "object")
     && (s.intraday === undefined || s.intraday === null || typeof s.intraday === "object")
+    && (s.daytradeBot === undefined || s.daytradeBot === null || (typeof s.daytradeBot === "object" && Array.isArray(s.daytradeBot.trades)))
     && (s.options === undefined || s.options === null || (typeof s.options === "object" && Array.isArray(s.options.curve)))
     && (s.researchSwitch === undefined || s.researchSwitch === null || Array.isArray(s.researchSwitch.log))
     && (s.satellite === undefined || s.satellite === null || typeof s.satellite === "object");

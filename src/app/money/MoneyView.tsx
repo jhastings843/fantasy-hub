@@ -12,6 +12,7 @@ import m from "./money.module.css";
 import { Term } from "./Term";
 import { PhilWhatIf } from "./PhilWhatIf";
 import { IntradayHero, IntradayTab } from "./IntradayTab";
+import { BotPanel } from "./BotPanel";
 import { OptionsHero, OptionsTab } from "./OptionsTab";
 import { SatelliteTab, WeatherTotalHero } from "./SatelliteTab";
 import { SWITCH_ID, SwitchLean } from "./SwitchLean";
@@ -1766,7 +1767,7 @@ export default async function MoneyView({ tab }: { tab: MoneyTab }) {
         <header className={s.pageFrame}>
           <PageHead
             title="Money"
-            sub="Separate desks, each judged against its own market. Paper dollars and units never add together; no real balances here."
+            sub="Separate desks, each judged against its own market. Paper dollars and units never add together. The one real balance is the $200 Alpaca bot on the Day Trader tab."
             asof={snap ? <span className={age !== null && age > 3 ? m.stale : ""}>{`Desks updated ${when(snap.generatedAt)}`}</span> : undefined}
           />
           <MoneyChips tab={tab} />
@@ -1819,6 +1820,7 @@ export default async function MoneyView({ tab }: { tab: MoneyTab }) {
         {v && tab === "trends" && snap && (snap.trends
           ? (snap.trends.error ? <p className={s.error}>{snap.trends.error}</p> : <TrendsTab tr={snap.trends} />)
           : <p className={s.calm}>The trend book hasn&apos;t posted yet. It reports after the next 6:30am run.</p>)}
+        {v && tab === "intraday" && snap?.daytradeBot && <BotPanel d={snap.daytradeBot} />}
         {v && tab === "intraday" && snap?.intraday && !snap.intraday.error && <IntradayHero d={snap.intraday} />}
         {v && tab === "intraday" && snap && (snap.intraday
           ? (snap.intraday.error ? <p className={s.error}>{`The Day Trader desk failed: ${snap.intraday.error}`}</p> : <IntradayTab d={snap.intraday} />)
