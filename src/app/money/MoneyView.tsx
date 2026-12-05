@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getMoneyView } from "@/lib/money/store";
 import type { MoneyBet } from "@/lib/money/bets";
-import type { Book, Grades, Kalshi, KalshiRow, LearnEntry, Phil, ResearchSwitch, PhilBet, PhilLearn, TrendGraded, TrendPick, Trends, TrendSlice, TrendStats, Weather, WeatherBet, WeatherCity, WeatherDay, WeatherSlice, WeatherSliceGate } from "@/lib/money/types";
+import type { Book, Grades, Kalshi, KalshiRow, LearnEntry, Phil, PopularTakes, ResearchSwitch, PhilBet, PhilLearn, TrendGraded, TrendPick, Trends, TrendSlice, TrendStats, Weather, WeatherBet, WeatherCity, WeatherDay, WeatherSlice, WeatherSliceGate } from "@/lib/money/types";
 import { LineChart } from "./Chart";
 import { BrierGauge, DeskHero, DeskTable, LearnerLog, MoneyLogSection, Stats, WeatherBrake, booksLog, booksTotals, desks, moneyLog, retroLog } from "./desks";
 import { Background, PageHead, SecHead } from "../picks/board";
@@ -252,6 +252,59 @@ function PhilLearnLog({ log, title, about }: { log: PhilLearn[]; title: string; 
   );
 }
 
+const vol = (n: number, venue: "polymarket" | "kalshi") => {
+  const short = n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : `${n}`;
+  return venue === "kalshi" ? `${short} contracts today` : `$${short} traded today`;
+};
+
+/** Phil's or Gus's side on the venue's most-traded events, with why and why no bet. */
+function PopularPanel({ d, name }: { d: PopularTakes; name: string }) {
+  return (
+    <div className={m.panel}>
+      <div className={m.panelHead}>
+        <h2 className={m.panelTitle}>The popular board</h2>
+        <span className={m.foldMeta}>{`Updated ${when(d.generated)}`}</span>
+      </div>
+      <p className={m.sub}>
+        {`${name}'s side on the ${d.takes.length} most-traded events on ${d.venue === "kalshi" ? "Kalshi" : "Polymarket"}'s home page, what drove the number, and why it is or isn't betting. Prices are as of the update.`}
+      </p>
+      <ul className={m.takeList}>
+        {d.takes.map((t) => {
+          const edge = t.pick && t.pick.prob !== null ? Math.round((t.pick.prob - t.pick.price) * 100) : null;
+          return (
+            <li key={t.eventId} className={m.take}>
+              <div className={m.takeHead}>
+                <a href={t.url} target="_blank" rel="noreferrer" className={m.takeTitle}>{t.title}</a>
+                <span className={`${m.tag} ${t.openBets.length ? m.tagOpen : ""}`}>{t.openBets.length ? "Bet open" : "No bet"}</span>
+              </div>
+              <div className={m.takeMeta}>{[vol(t.volume24h, d.venue), t.endDate ? `ends ${when(t.endDate)}` : null].filter(Boolean).join(" · ")}</div>
+              <div className={m.takePick}>
+                {t.pick ? (
+                  <>
+                    <b>{t.pick.label && t.pick.label !== t.title ? `${t.pick.label}: ${t.pick.side}` : t.pick.side}</b>
+                    <span className={s.num}>{` at ${Math.round(t.pick.price * 100)}¢`}</span>
+                    {t.pick.prob !== null && <span className={s.num}>{` · ${name} says ${Math.round(t.pick.prob * 100)}%`}</span>}
+                    {edge !== null && <span className={`${s.num} ${tone(edge)}`}>{` (${edge > 0 ? "+" : ""}${edge} pts)`}</span>}
+                  </>
+                ) : (
+                  <b>No side taken</b>
+                )}
+              </div>
+              {t.why && <p className={m.takeWhy}>{t.why}</p>}
+              {t.openBets.map((b, i) => (
+                <p key={i} className={m.takeNote}>
+                  {`Holding ${b.outcome ?? "?"} on ${b.question ?? "this market"}${b.entry !== null ? ` at ${Math.round(b.entry * 100)}¢` : ""}${b.stake !== null ? `, ${usd(b.stake)} staked` : ""}`}
+                </p>
+              ))}
+              {t.noBet && <p className={m.takeNote}><span className={m.takeNoLabel}>Why no bet:</span> {t.noBet}</p>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function PhilTab({ p }: { p: Phil }) {
   const edge = p.brierPhil !== null && p.brierMarket !== null ? p.brierMarket - p.brierPhil : null;
   const maxAbs = Math.max(1, ...p.categories.map((c) => Math.abs(c.pnl)));
@@ -289,6 +342,7 @@ function PhilTab({ p }: { p: Phil }) {
             </table></div>
         </div>
       )}
+      {p.popular && p.popular.takes.length > 0 && <PopularPanel d={p.popular} name={who(p)} />}
       {p.categories.length > 0 && (
         <Disclosure summary="By category"><div className={m.panel}>
           <h2 className={m.panelTitle}>By category</h2>

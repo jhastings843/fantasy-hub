@@ -87,6 +87,20 @@
 .hold:last-child { border-bottom: 0; }
 .hold .why { grid-column: 1 / -1; max-width: none; }
 
+/* Phil / Gus: the popular board */
+.takeList { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 28px; }
+@media (min-width: 900px) { .takeList { grid-template-columns: 1fr 1fr; } }
+.take { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid var(--rule); min-width: 0; }
+.takeHead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.takeTitle { font-weight: 600; font-size: 15px; line-height: 1.3; color: var(--ink); text-decoration: none; }
+.takeTitle:hover { text-decoration: underline; }
+.takeHead .tag { margin-right: 0; flex-shrink: 0; }
+.takeMeta { font-family: var(--font-plex-mono), monospace; font-size: 11px; color: var(--mute); }
+.takePick { font-size: 14px; margin-top: 2px; }
+.takeWhy { margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink2); }
+.takeNote { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--mute); }
+.takeNoLabel { font-weight: 600; color: var(--ink2); }
+
 /* Kalshi tab */
 .oBet { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
 .goals { display: flex; flex-direction: column; gap: 16px; }

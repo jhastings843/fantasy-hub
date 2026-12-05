@@ -128,6 +128,30 @@ export interface Phil {
   learner?: PhilLearn[];
   /** Paper what-ifs from trade-bot's phil_whatif.py (Polymarket Phil only, from 2026-12-01). */
   whatIf?: PhilWhatIf;
+  /** Its take on the venue's most-traded events (trade-bot popular_takes.py, from 2026-12-05). Null when stale. */
+  popular?: PopularTakes | null;
+}
+
+/** Phil's or Gus's view of the home page's most-traded events. Prices and open bets come from code. */
+export interface PopularTakes {
+  generated: string;
+  venue: "polymarket" | "kalshi";
+  takes: PopularTake[];
+}
+
+export interface PopularTake {
+  eventId: string;
+  title: string;
+  url: string;
+  /** Polymarket: dollars traded in 24 hours. Kalshi: contracts. */
+  volume24h: number;
+  endDate: string | null;
+  /** The side it would take, or null when no leg is worth one. */
+  pick: { marketId: string; label: string; side: "Yes" | "No"; price: number; prob: number | null } | null;
+  why: string | null;
+  /** Why it holds no bet; null when it has one. */
+  noBet: string | null;
+  openBets: { question: string | null; outcome: string | null; entry: number | null; stake: number | null }[];
 }
 
 /** Two replays of Phil's own journal. Nothing here was placed. */
