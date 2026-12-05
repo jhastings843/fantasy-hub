@@ -147,7 +147,8 @@ export interface PopularTake {
   volume24h: number;
   endDate: string | null;
   /** The side it would take, or null when no leg is worth one. */
-  pick: { marketId: string; label: string; side: "Yes" | "No"; price: number; prob: number | null } | null;
+  /** price: when the take was written. now: at the last hourly export (missing before 2026-12-05 evening). */
+  pick: { marketId: string; label: string; side: "Yes" | "No"; price: number; prob: number | null; now?: number | null } | null;
   why: string | null;
   /** Why it holds no bet; null when it has one. */
   noBet: string | null;

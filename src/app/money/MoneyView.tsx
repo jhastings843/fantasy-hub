@@ -266,11 +266,13 @@ function PopularPanel({ d, name }: { d: PopularTakes; name: string }) {
         <span className={m.foldMeta}>{`Updated ${when(d.generated)}`}</span>
       </div>
       <p className={m.sub}>
-        {`${name}'s side on the ${d.takes.length} most-traded events on ${d.venue === "kalshi" ? "Kalshi" : "Polymarket"}'s home page, what drove the number, and why it is or isn't betting. Prices are as of the update.`}
+        {`${name}'s side on the ${d.takes.length} most-traded events on ${d.venue === "kalshi" ? "Kalshi" : "Polymarket"}'s home page, what drove the number, and why it is or isn't betting. Takes refresh weekly; prices refresh hourly, so the reasoning can quote an older price.`}
       </p>
       <ul className={m.takeList}>
         {d.takes.map((t) => {
-          const edge = t.pick && t.pick.prob !== null ? Math.round((t.pick.prob - t.pick.price) * 100) : null;
+          const now = t.pick?.now ?? null;
+          const moved = now !== null && t.pick !== null && Math.round(now * 100) !== Math.round(t.pick.price * 100);
+          const edge = t.pick && t.pick.prob !== null ? Math.round((t.pick.prob - (now ?? t.pick.price)) * 100) : null;
           return (
             <li key={t.eventId} className={m.take}>
               <div className={m.takeHead}>
@@ -282,9 +284,10 @@ function PopularPanel({ d, name }: { d: PopularTakes; name: string }) {
                 {t.pick ? (
                   <>
                     <b>{t.pick.label && t.pick.label !== t.title ? `${t.pick.label}: ${t.pick.side}` : t.pick.side}</b>
-                    <span className={s.num}>{` at ${Math.round(t.pick.price * 100)}¢`}</span>
+                    <span className={s.num}>{` at ${Math.round((now ?? t.pick.price) * 100)}¢ now`}</span>
                     {t.pick.prob !== null && <span className={s.num}>{` · ${name} says ${Math.round(t.pick.prob * 100)}%`}</span>}
                     {edge !== null && <span className={`${s.num} ${tone(edge)}`}>{` (${edge > 0 ? "+" : ""}${edge} pts)`}</span>}
+                    {moved && <div className={m.takeMeta}>{`${Math.round(t.pick.price * 100)}¢ when ${name} wrote this`}</div>}
                   </>
                 ) : (
                   <b>No side taken</b>
