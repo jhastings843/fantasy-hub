@@ -252,10 +252,11 @@ function PhilLearnLog({ log, title, about }: { log: PhilLearn[]; title: string; 
   );
 }
 
-const vol = (n: number, venue: "polymarket" | "kalshi") => {
+const vol = (n: number, venue: PopularTakes["venue"]) => {
   const short = n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : `${n}`;
-  return venue === "kalshi" ? `${short} contracts today` : `$${short} traded today`;
+  return venue === "kalshi" ? `${short} contracts today` : venue === "polymarket_us" ? `${short} shares open` : `$${short} traded today`;
 };
+const venueName = (v: PopularTakes["venue"]) => (v === "kalshi" ? "Kalshi" : v === "polymarket_us" ? "Polymarket US" : "Polymarket");
 
 /** Phil's or Gus's side on the venue's most-traded events, with why and why no bet. */
 function PopularPanel({ d, name }: { d: PopularTakes; name: string }) {
@@ -266,7 +267,7 @@ function PopularPanel({ d, name }: { d: PopularTakes; name: string }) {
         <span className={m.foldMeta}>{`Updated ${when(d.generated)}`}</span>
       </div>
       <p className={m.sub}>
-        {`${name}'s side on the ${d.takes.length} most-traded events on ${d.venue === "kalshi" ? "Kalshi" : "Polymarket"}'s home page, what drove the number, and why it is or isn't betting. Takes refresh weekly; prices refresh hourly, so the reasoning can quote an older price.`}
+        {`${name}'s side on the ${d.takes.length} most-traded non-sport events on ${venueName(d.venue)}, what drove the number, and why it is or isn't betting. Takes refresh weekly; prices refresh hourly, so the reasoning can quote an older price.`}
       </p>
       <ul className={m.takeList}>
         {d.takes.map((t) => {

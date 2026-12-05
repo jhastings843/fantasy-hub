@@ -135,7 +135,8 @@ export interface Phil {
 /** Phil's or Gus's view of the home page's most-traded events. Prices and open bets come from code. */
 export interface PopularTakes {
   generated: string;
-  venue: "polymarket" | "kalshi";
+  /** polymarket_us from 2026-12-05 evening (Jack can't trade polymarket.com). */
+  venue: "polymarket" | "polymarket_us" | "kalshi";
   takes: PopularTake[];
 }
 
@@ -143,7 +144,7 @@ export interface PopularTake {
   eventId: string;
   title: string;
   url: string;
-  /** Polymarket: dollars traded in 24 hours. Kalshi: contracts. */
+  /** Polymarket: dollars traded in 24 hours. Kalshi: contracts in 24 hours. Polymarket US: open interest (shares). */
   volume24h: number;
   endDate: string | null;
   /** The side it would take, or null when no leg is worth one. */
