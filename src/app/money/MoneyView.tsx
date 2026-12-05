@@ -189,7 +189,7 @@ function PhilRow({ b }: { b: PhilBet }) {
   const kalshi = b.venue === "kalshi";
   const link = kalshi
     ? (b.series ? `https://kalshi.com/markets/${b.series.toLowerCase()}` : null)
-    : (b.slug ? `https://polymarket.com/event/${b.slug}` : null);
+    : (b.slug ? `https://polymarket.com/market/${encodeURIComponent(b.slug)}` : null); // /market/ redirects to the right event page; /event/ 404s on a market slug
   return (
     <tr>
       <td>
