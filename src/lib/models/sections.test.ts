@@ -83,6 +83,10 @@ describe("Live slices mark bets", () => {
     expect(attdStaked(v, "2026-12-06T18:00:00Z", 0.44, 150)).toBe(false);
     expect(attdStaked(v, "2026-12-06T18:00:00Z", 0.46, 150)).toBe(true);
     expect(attdStaked(v, "2026-11-30T18:00:00Z", 0.44, 150)).toBe(true); // before the rule
+    // ...and nothing longer than +2000 (4.8% break-even): +2000 stays, +2200 goes.
+    expect(attdStaked(v, "2026-12-06T18:00:00Z", 0.11, 2000)).toBe(true);
+    expect(attdStaked(v, "2026-12-06T18:00:00Z", 0.11, 2200)).toBe(false);
+    expect(attdStaked(v, "2026-11-30T18:00:00Z", 0.11, 2200)).toBe(true); // before the rule
   });
 
   it("Lottos: the capped slice and the ticket", () => {

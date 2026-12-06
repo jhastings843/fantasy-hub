@@ -243,10 +243,17 @@ const liveFor = (entries: LiveEntry[], at: string | undefined) =>
  */
 export const ATTD_STAKE_MIN_GAP = 0.05;
 export const ATTD_STAKE_GAP_FROM = "2026-12-06T05:00:00Z";
+/**
+ * And no price longer than +2000 (Jack, 2026-12-06, same slate).
+ * scripts/attd-price-cap-backtest.mts, edge 5+ bets: no cap 78 bets +27.3u
+ * (halves +23.1/+4.2); +2000 or shorter 65 bets +40.3u (+32.1/+8.2); longer
+ * than +2000 went 0 for 13. A +1500 cap fell to +10.3u (+1501 to +2000 made +30u).
+ */
+export const ATTD_STAKE_MAX_PRICE = 2000;
 
 export function attdStaked(entries: LiveEntry[], kickoff: string | undefined, ours: number, price: number | undefined, venom?: boolean): boolean {
   if (price === undefined) return false;
-  if (kickoff && kickoff >= ATTD_STAKE_GAP_FROM && ours < implied(price) + ATTD_STAKE_MIN_GAP) return false;
+  if (kickoff && kickoff >= ATTD_STAKE_GAP_FROM && (ours < implied(price) + ATTD_STAKE_MIN_GAP || price > ATTD_STAKE_MAX_PRICE)) return false;
   return [...liveFor(entries, kickoff)].some((id) => inSlice(ATTD_MEMBERS, id, { ours, price, ...(venom !== undefined ? { venom } : {}) }));
 }
 
