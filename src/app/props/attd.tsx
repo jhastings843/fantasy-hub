@@ -3,12 +3,11 @@
 // tracked edges, every game, graded games, the four numbers and the gate.
 // Paper only: edges are graded flat 1u until a learner slice clears its gate.
 import { getOurFtdView, attdGraded, getAttdLearning, loadAttdParlays, loadNightParlays } from "@/lib/models/nfl/ftd-store";
-import { loadVenomChances, loadVenomWeekPicks } from "@/lib/models/nfl/venom";
+import { loadVenomChances } from "@/lib/models/nfl/venom";
 import { PARLAY_LEGS, SLATE_LABEL, tickets, type AttdParlay, type ParlayOutcome } from "@/lib/models/nfl/attd-parlay";
 import { ParlayPicker } from "./ParlayPicker";
 import { ATTD_EDGE, attdEdges, summarizeAttd, type AttdRow } from "@/lib/models/nfl/anytime";
 import { implied, payout } from "@/lib/props/parse";
-import { attdStaked } from "@/lib/models/sections";
 import { Background, SecHead } from "../picks/board";
 import { EdgeCard, Gate, GameTable, PropStats, endedOnEspn, type Edge, type GameRowData } from "./week";
 import { LearnerLogBody } from "./top";
@@ -363,19 +362,20 @@ export async function AttdWeek({ season }: { season: number }) {
   const [v, graded, learning] = await Promise.all([getOurFtdView(season).catch(() => null), attdGraded(season).catch(() => []), getAttdLearning(season).catch(() => null)]);
   if (!v || !learning) return <p className={s.calm}>The Anytime TD board couldn&apos;t be read just now.</p>;
   const now = nowMs();
-  const [venom, venomPicks] = v.week
-    ? await Promise.all([loadVenomChances(season, v.week).catch(() => new Map<string, number>()), loadVenomWeekPicks(season, v.week).catch(() => undefined)])
-    : [new Map<string, number>(), undefined];
-  // Same test the staked bets use (staked-core attdStakedBets): a live Venom slice can stake once his board is in.
-  const staked = (kickoff: string | undefined, r: AttdRow) => attdStaked(learning.entries, kickoff, r.anytime, r.dk, venomPicks ? venomPicks.has(r.key) : undefined);
+  const venom = v.week ? await loadVenomChances(season, v.week).catch(() => new Map<string, number>()) : new Map<string, number>();
+  // A row is a bet when it is in today's staked list, the one Today, the pushes and the bets box read, so the
+  // sharpen cut, the per-game caps and the fresh price check all show here too (Jack, 2026-12-06).
+  const todays = (await stakedPropsToday(new Date(now)).catch(() => ({ bets: [] as StakedBet[] }))).bets.filter((b) => b.sectionName === "NFL Anytime TD");
+  const stakedRefs = new Set(todays.map((b) => (b.src ?? b.id).split("|").slice(-2).join("|")));
+  const staked = (g: { game: { slug: string } }, r: AttdRow) => stakedRefs.has(`${g.game.slug}|${r.key}`);
   const open = v.board.filter((g) => g.attd && !g.attdResult).sort((a, b) => (a.kickoff ?? "").localeCompare(b.kickoff ?? ""));
   const ahead = open.filter((g) => !g.kickoff || Date.parse(g.kickoff) > now);
   const edges: Edge[] = ahead
     .flatMap((g) =>
       g.attd!.rows.flatMap((r) =>
-        withBet(r, staked(g.kickoff, r)).map(
+        withBet(r, staked(g, r)).map(
           (x): Edge => ({
-            staked: x.side === "anytime" && staked(g.kickoff, r),
+            staked: x.side === "anytime" && staked(g, r),
             key: `${g.game.slug}|${r.key}|${x.side}`,
             player: `${r.name} ${r.team}`,
             game: `${g.game.away} at ${g.game.home}`,
@@ -423,9 +423,7 @@ export async function AttdWeek({ season }: { season: number }) {
   });
   const anytime = summarizeAttd(graded).edges.bySide.anytime;
   // The bets box on top (Jack, 2026-12-02): the same staked list Today and the pushes read.
-  const attdBets: BoxBet[] = (await stakedPropsToday(new Date(now)).catch(() => ({ bets: [] as StakedBet[] }))).bets
-    .filter((b) => b.sectionName === "NFL Anytime TD")
-    .map((b) => ({ key: stakedKey(b), kickoff: b.kickoff, bet: stakedRef(b), pick: b.pick, sub: boxSub(b.game, b.kickoff), stake: b.stake, priceText: b.priceText, stakeNote: b.stakeNote }));
+  const attdBets: BoxBet[] = todays.map((b) => ({ key: stakedKey(b), kickoff: b.kickoff, bet: stakedRef(b), pick: b.pick, sub: boxSub(b.game, b.kickoff), stake: b.stake, priceText: b.priceText, stakeNote: b.stakeNote }));
   return (
     <section className={s.section} aria-labelledby="attd-week">
       <BetsBox label="Anytime TD bets" bets={attdBets} empty="No Anytime TD bets today. They show here on game day, once a live slice keeps a player." />

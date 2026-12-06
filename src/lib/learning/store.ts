@@ -2,6 +2,7 @@ import "server-only";
 import { redis } from "@/lib/redis/client";
 import { emptyState, expand, register, review, reviewDue, type Bet, type Candidate, type Gate, type JournalLine, type SectionState } from "./engine";
 import { notifyJournal } from "@/lib/notify/golive";
+import { sharpenAfterReview } from "./sharpen-run";
 
 // Redis side of the shared learning engine. One state object and one
 // append-only journal per section and season; nothing else is written. Keys
@@ -105,5 +106,7 @@ export async function reviewIfDue(section: string, season: number, week: number,
   if (journal.length) await redis.rpush(journalKey(section, season), ...journal.map((j) => JSON.stringify(j)));
   // One push per slice that went live, paused or was rolled back (deduped in Redis; never throws).
   if (journal.length) await notifyJournal(section, season, journal, state, expand(state, cands));
+  // Is there a better version of the live slice (or the one closest to going live)? Once a slate, right after the review.
+  await sharpenAfterReview(section, gate, state, expand({ ...state, carried: prev.carried }, cands), now);
   return journal;
 }

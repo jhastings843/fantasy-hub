@@ -27,6 +27,8 @@ import { loadFreshQuotes } from "./fresh";
 import { attdStakedBets, fbStaked, kotcStaked, lottoStaked, nbaPicksStaked, ourFtdStaked, ourPropsStaked, samFtdStaked, sizeStakes, systemStaked, tidy, limitProps, type LiveEntry, type StakedBet } from "./staked-core";
 import type { SchemeId } from "./staking";
 import { fbLocked } from "./fb-lock";
+import { loadRefinements } from "@/lib/learning/refine";
+import { applyRefinements, type Refinement } from "@/lib/learning/refine-core";
 
 /** First Basket's top-2-a-day rule starts with this slate (Jack chose it 2026-12-02; that night's bets were already sent). */
 export const FB_DAILY_FROM = "2026-12-03";
@@ -80,6 +82,9 @@ export async function stakedPropsToday(at = new Date(), opts: { since?: Date } =
     [SECTIONS.nbaKotc, nba],
   ];
   const states = await Promise.all(ids.map(([id, season]) => loadSection(id, season).catch((e) => (problems.push(`${id}: ${e instanceof Error ? e.message : String(e)}`), null))));
+  // Each section's sharpen cut (lib/learning/refine-core.ts): every staked bet goes through it, here and in the fresh re-check.
+  const refs = await loadRefinements().catch((e): Map<string, Refinement> => (problems.push(`sharpen cuts unread, bets uncut: ${e instanceof Error ? e.message : String(e)}`), new Map()));
+  const sharp = <T extends StakedBet>(bets: T[]) => applyRefinements(refs, bets);
   const E = new Map(ids.map(([id], i) => [id, states[i] ? liveEntries(states[i]!) : []]));
   const on = (id: string) => live(E.get(id) ?? []);
   const guard = async <T,>(name: string, f: () => Promise<T[]>): Promise<T[]> => {
@@ -141,7 +146,7 @@ export async function stakedPropsToday(at = new Date(), opts: { since?: Date } =
           // Before the top-2 rule starts: one per game, as found (fbStaked).
           if (today < FB_DAILY_FROM) return fbStaked({ ...args, now });
           // Top 2 a day, picked once and locked (lib/props/fb-daily.ts). Candidates at the real time; the list kept past tip like the rest.
-          const l = await fbLocked({ today, at, boards, cands: fbStaked({ ...args, now: at }) });
+          const l = await fbLocked({ today, at, boards, cands: sharp(fbStaked({ ...args, now: at })) });
           fbDay = { locksAt: l.locksAt, locked: l.locked };
           return l.bets.filter((b) => Date.parse(b.kickoff) > now.getTime());
         })
@@ -171,7 +176,7 @@ export async function stakedPropsToday(at = new Date(), opts: { since?: Date } =
   });
   // Each section's staking scheme (the learner's switch rule; flat until one switches), applied before the caps.
   const schemes = new Map<string, SchemeId>(ids.flatMap(([id], i): [string, SchemeId][] => (states[i]?.stake ? [[id, states[i]!.stake!.scheme]] : [])));
-  const sized = sizeStakes(tidy(parts.flat()), schemes);
+  const sized = sizeStakes(tidy(sharp(parts.flat())), schemes);
   const { bets: limited, cut: capped } = limitProps(sized.bets, prior);
   const cut = [...sized.cut, ...capped];
   const added = limited.filter((b) => !prior.some((p) => p.id === b.id));
@@ -182,7 +187,7 @@ export async function stakedPropsToday(at = new Date(), opts: { since?: Date } =
   }
   // The fresh pre-lock check: each prop re-judged at its game's fresh quote, when there is one.
   const quotes = await loadFreshQuotes(limited.flatMap((b) => freshKey(b) ?? []));
-  const re = await freshlyKept({ quotes, nflOurs, nbaBoard: on(OUR_SECTION.nbaProps) ? nbaBoard : null, ftdBoard: on(SECTIONS.nflAttd) ? ftdBoard : null, attdVenom: on(SECTIONS.nflAttd) ? await attdVenom : undefined, E, now, today }).catch((e) => {
+  const re = await freshlyKept({ quotes, nflOurs, nbaBoard: on(OUR_SECTION.nbaProps) ? nbaBoard : null, ftdBoard: on(SECTIONS.nflAttd) ? ftdBoard : null, attdVenom: on(SECTIONS.nflAttd) ? await attdVenom : undefined, E, now, today, refs }).catch((e) => {
     problems.push(`fresh check: ${e instanceof Error ? e.message : String(e)}`);
     return { bets: [] as StakedBet[], priced: new Map() as Priced };
   });
@@ -211,6 +216,7 @@ async function freshlyKept(x: {
   ftdBoard: Promise<Awaited<ReturnType<typeof getOurFtdView>>["board"]> | null;
   attdVenom?: Set<string>;
   E: Map<string, LiveEntry[]>;
+  refs: Map<string, Refinement>;
   now: Date;
   today: string;
 }): Promise<{ bets: StakedBet[]; priced: Priced }> {
@@ -253,7 +259,8 @@ async function freshlyKept(x: {
       add(pricedAttd(SECTIONS.nflAttd, boards));
     }
   }
-  return { bets, priced };
+  // The same sharpen cuts as the first pass, so the re-check can't keep a bet the cut dropped.
+  return { bets: applyRefinements(x.refs, bets), priced };
 }
 
 /** NBA picks' staked tier bets today, not tipped (none unless the go-live gate is on). */

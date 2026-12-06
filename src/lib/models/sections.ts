@@ -233,27 +233,8 @@ const liveFor = (entries: LiveEntry[], at: string | undefined) =>
  * in Venom's picks this week, undefined when no board) and the learner's own
  * combinations, all through ATTD_MEMBERS, the learner's own test.
  */
-/**
- * From this slate on, a live Anytime TD slice stakes only players 5+ points above
- * DK's break-even (Jack, 2026-12-06: 36 bets a Sunday is too many to place).
- * Backtest scripts/attd-fewer-bets-backtest.mts (74 graded games 10/26-12/03,
- * 1u flat, in-sample): every value bet 316 bets +35.7u (halves +41.1/-5.4);
- * edge 5+ 78 bets +27.3u, 35% a bet (halves +23.1/+4.2); top-N-a-slate caps all
- * lost the second half. The learner still grades its slices on every bet they keep.
- */
-export const ATTD_STAKE_MIN_GAP = 0.05;
-export const ATTD_STAKE_GAP_FROM = "2026-12-06T05:00:00Z";
-/**
- * And no price longer than +2000 (Jack, 2026-12-06, same slate).
- * scripts/attd-price-cap-backtest.mts, edge 5+ bets: no cap 78 bets +27.3u
- * (halves +23.1/+4.2); +2000 or shorter 65 bets +40.3u (+32.1/+8.2); longer
- * than +2000 went 0 for 13. A +1500 cap fell to +10.3u (+1501 to +2000 made +30u).
- */
-export const ATTD_STAKE_MAX_PRICE = 2000;
-
 export function attdStaked(entries: LiveEntry[], kickoff: string | undefined, ours: number, price: number | undefined, venom?: boolean): boolean {
   if (price === undefined) return false;
-  if (kickoff && kickoff >= ATTD_STAKE_GAP_FROM && (ours < implied(price) + ATTD_STAKE_MIN_GAP || price > ATTD_STAKE_MAX_PRICE)) return false;
   return [...liveFor(entries, kickoff)].some((id) => inSlice(ATTD_MEMBERS, id, { ours, price, ...(venom !== undefined ? { venom } : {}) }));
 }
 
