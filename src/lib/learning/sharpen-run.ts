@@ -53,9 +53,10 @@ export async function sharpenSection(x: { section: string; gate: Gate; state: Se
   if (!picked) return null;
   const { c, live } = picked;
   const staked = !UNSTAKED.has(section);
+  // A kept cut is already in the slice's bets (expand); only a trial sits on top of them.
   const current = live && rec.active?.slice === c.id ? rec.active.cuts : [];
   const result = sharpen(poolOf(c), { current, base: BASE[section] });
-  const d = decide({ rec, result, name: sectionName(section), slice: c.id, live, staked, now });
+  const d = decide({ rec, result, name: sectionName(section), slice: c.id, live, staked, now, bakedAt: state.entries[c.id]?.sharpen?.keptAt });
   const report = toReport(result, { at: now.toISOString(), slice: c.id, sliceLabel: c.label, live, staked, did: d.did });
   if (x.write === false) return report;
   const out = { ...d.rec, report };

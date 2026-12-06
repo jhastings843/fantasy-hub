@@ -41,7 +41,7 @@ describe("nextSlate", () => {
   });
 });
 
-import { decide, keepIt, restart, switchBack, type RecordLike } from "./refine-core";
+import { bakedCuts, decide, keepIt, restart, seasonFor, switchBack, type RecordLike } from "./refine-core";
 import type { SharpenResult, Stats } from "./sharpen";
 
 const st = (bets: number, units: number, perSlate = 4, maxSlate = 10): Stats => ({ bets, wins: 10, units, roi: 0, t: 0, half1: { bets: bets / 2, units: units / 2 }, half2: { bets: bets / 2, units: units / 2 }, perSlate, maxSlate });
@@ -73,6 +73,7 @@ describe("decide (Jack, 2026-12-06: bet the sharper version at once, tap to keep
     const first = decide({ ...base, rec: rec(), result: result({ best }) }).rec;
     const better = { ...best, cuts: [{ kind: "maxPrice" as const, v: 1500 }], label: "+1500 or shorter" };
     expect(decide({ ...base, now: new Date("2026-12-09T16:00:00Z"), rec: first, result: result({ best: better }) }).did).toMatch(/under 7 days/);
+    // (kept cuts count too: see the keep test)
     const later = decide({ ...base, now: new Date("2026-12-14T16:00:00Z"), rec: first, result: result({ best: better }) });
     expect(later.rec.active?.label).toBe("+1500 or shorter");
     expect(later.rec.history.at(-1)?.to).toBe("2026-12-15T05:00:00.000Z");
@@ -90,12 +91,35 @@ describe("decide (Jack, 2026-12-06: bet the sharper version at once, tap to keep
   it("keep, switch back (not retried for 30 days), restart", () => {
     const first = decide({ ...base, rec: rec(), result: result({ best }) }).rec;
     const id = first.active!.id;
-    expect(keepIt(first, id, now).active?.status).toBe("kept");
+    // Kept: the trial leaves the record and becomes the slice's cut, added to any it already had.
+    const kept = keepIt(first, id, now, { cuts: [{ kind: "perGame", by: "edge" }], label: "one per game (biggest edge)", from: "2026-11-30T05:00:00.000Z", keptAt: "2026-11-30T12:00:00.000Z" })!;
+    expect(kept.rec.active).toBeUndefined();
+    expect(kept.rec.history.at(-1)?.status).toBe("kept");
+    expect(kept.cut.cuts).toHaveLength(3);
+    expect(kept.cut.label).toBe("one per game (biggest edge) and edge 5+ points and +2000 or shorter");
+    expect(kept.cut.from).toBe("2026-11-30T05:00:00.000Z");
+    // A cut kept 3 days ago counts toward the weekly limit.
+    expect(decide({ ...base, now: new Date("2026-12-09T16:00:00Z"), bakedAt: "2026-12-06T16:00:00Z", rec: kept.rec, result: result({ best }) }).did).toMatch(/under 7 days/);
     const back = switchBack(first, id, new Date("2026-12-06T20:00:00Z"));
     expect(back.active).toBeUndefined();
     // It never started (from tomorrow), so it ends where it would have begun.
     expect(back.history.at(-1)?.to).toBe("2026-12-07T05:00:00.000Z");
     expect(decide({ ...base, now: new Date("2026-12-20T16:00:00Z"), rec: back, result: result({ best }) }).did).toMatch(/switched back from/);
-    expect(restart(back, now).active).toMatchObject({ status: "kept", label: best.label });
+    expect(restart(back, now).active).toMatchObject({ status: "trial", label: best.label });
+  });
+});
+
+describe("bakedCuts and seasonFor", () => {
+  it("reads the live slice's kept cut for staking", () => {
+    const m = bakedCuts([
+      { section: "nfl-attd-ours", entries: { "attd:value": { status: "active", sharpen: { cuts: [{ kind: "maxPrice", v: 2000 }], label: "", from: "2026-12-06T05:00:00Z", keptAt: "" } }, "attd:edge5": { status: "collecting" } } },
+      { section: "nba-props-ours", entries: { x: { status: "collecting", sharpen: { cuts: [{ kind: "maxPrice", v: 100 }], label: "", from: "", keptAt: "" } } } },
+    ]);
+    expect([...m.keys()]).toEqual(["nfl-attd-ours"]);
+  });
+  it("seasons", () => {
+    expect(seasonFor("nfl-attd-ours", new Date("2026-12-06T12:00:00Z"))).toBe(2026);
+    expect(seasonFor("nba-firstbasket-ours", new Date("2027-02-01T12:00:00Z"))).toBe(2026);
+    expect(seasonFor("cbb-model-ours", new Date("2027-03-01T12:00:00Z"))).toBe(2026);
   });
 });

@@ -9,6 +9,7 @@
 // was already sent never changes.
 
 import { applyCuts, describeCuts, type Cut, type SharpenBet, type SharpenResult, type Stats } from "./sharpen";
+import type { SliceSharpen } from "./engine";
 
 export interface Refinement {
   /** Unique per start: `${section}:${startedAt}`. */
@@ -18,7 +19,7 @@ export interface Refinement {
   slice: string;
   cuts: Cut[];
   label: string;
-  /** trial: running since the check found it, waiting for Jack; kept: Jack kept it. */
+  /** trial: running since the check found it, waiting for Jack. kept (history only): Jack kept it and it became part of the slice (engine Entry.sharpen). */
   status: "trial" | "kept";
   /** Bets kicking off at or after this are cut. */
   from: string;
@@ -128,6 +129,8 @@ export function decide<R extends RecordLike>(x: {
   live: boolean;
   staked: boolean;
   now: Date;
+  /** When Jack last kept a cut into this slice (engine Entry.sharpen.keptAt): it counts toward the weekly limit. */
+  bakedAt?: string;
 }): Decision<R> {
   const { result, name, slice, live, staked, now } = x;
   const rec: R = { ...x.rec, history: [...x.rec.history], declined: x.rec.declined.filter((d) => d.until > now.toISOString()) };
@@ -143,7 +146,8 @@ export function decide<R extends RecordLike>(x: {
   }
   if (!live || !staked) return { rec, did: live ? "report only: this section stakes no bets yet" : "report only: no slice live yet" };
   if (result.skipped) return { rec, did: `nothing: ${result.skipped}` };
-  const cooling = !!rec.active && now.getTime() - Date.parse(rec.active.startedAt) < COOLDOWN_DAYS * DAY_MS;
+  const since = [rec.active?.startedAt, x.bakedAt].filter((t): t is string => !!t).map(Date.parse);
+  const cooling = since.some((t) => now.getTime() - t < COOLDOWN_DAYS * DAY_MS);
   const best = result.best;
   if (best && !cooling && !rec.declined.some((d) => d.key === cutsKey(best.cuts))) {
     const from = nextSlate(now);
@@ -183,17 +187,25 @@ export function decide<R extends RecordLike>(x: {
     };
   }
   if (rec.active && result.keep !== undefined) rec.lastKeepCheck = iso;
-  const why = cooling ? `the cut in place started under ${COOLDOWN_DAYS} days ago` : best ? "the best cut is one you switched back from" : "no cut beats what it bets now";
+  const why = cooling ? `the last cut started under ${COOLDOWN_DAYS} days ago` : best ? "the best cut is one you switched back from" : "no cut beats what it bets now";
   return { rec, did: `no change: ${why}` };
 }
 
-/** Jack keeps a trial. */
-export function keepIt<R extends RecordLike>(rec: R, id: string, now: Date): R {
-  if (rec.active?.id !== id) return rec;
-  return { ...rec, active: { ...rec.active, status: "kept", decidedAt: now.toISOString() } };
+/**
+ * Jack keeps a trial: it becomes part of the slice (Jack, 2026-12-06: "that becomes the norm"). Returns the record
+ * with the trial moved to history, and the slice's new cut: any cut it already had plus the trial's.
+ */
+export function keepIt<R extends RecordLike>(rec: R, id: string, now: Date, had?: SliceSharpen): { rec: R; cut: SliceSharpen } | null {
+  const a = rec.active;
+  if (a?.id !== id) return null;
+  const iso = now.toISOString();
+  const cuts = [...(had?.cuts ?? []), ...liveCuts(a.cuts)];
+  const out = { ...rec, history: [...rec.history, { ...a, status: "kept" as const, decidedAt: iso, reason: `${a.reason} Kept by Jack: now part of the slice.` }] };
+  delete out.active;
+  return { rec: out, cut: { cuts, label: describeCuts(cuts), from: had?.from ?? a.from, keptAt: iso, before: had?.before ?? a.evidence.before, after: a.evidence.after } };
 }
 
-/** Jack switches back to the full slice: from the next slate, and the cut isn't tried again for 30 days. */
+/** Jack switches a trial off (back to the slice as it was): from the next slate, and the cut isn't tried again for 30 days. */
 export function switchBack<R extends RecordLike>(rec: R, id: string, now: Date): R {
   const a = rec.active;
   if (a?.id !== id) return rec;
@@ -203,7 +215,7 @@ export function switchBack<R extends RecordLike>(rec: R, id: string, now: Date):
   return out;
 }
 
-/** Jack restarts the last cut that ended (undo of a switch back or of an automatic end). */
+/** Jack restarts the last trial that ended (undo of a switch back or of an automatic end), as a trial again. */
 export function restart<R extends RecordLike>(rec: R, now: Date): R {
   const last = rec.history.at(-1);
   if (rec.active || !last) return rec;
@@ -211,6 +223,23 @@ export function restart<R extends RecordLike>(rec: R, now: Date): R {
   return {
     ...rec,
     declined: rec.declined.filter((d) => d.key !== cutsKey(last.cuts)),
-    active: { ...last, id: `${rec.section}:${iso}`, status: "kept", from: nextSlate(now), startedAt: iso, decidedAt: iso, reason: `${last.reason} Restarted by Jack.` },
+    active: { ...last, id: `${rec.section}:${iso}`, status: "trial", from: nextSlate(now), startedAt: iso, reason: `${last.reason} Restarted by Jack.` },
   };
+}
+
+/** The section's season for a learner state key (NFL, NBA and CFB run Aug to Jul; college basketball Jul to Jun). */
+export function seasonFor(section: string, now = new Date()): number {
+  const y = now.getUTCFullYear();
+  if (section === "cbb-model-ours") return now.getUTCMonth() >= 6 ? y : y - 1;
+  return now.getUTCMonth() < 7 ? y - 1 : y;
+}
+
+/** Each section's kept cut from its live slice's state, as the staking path applies it. */
+export function bakedCuts(states: { section: string; entries: { [id: string]: { status: string; sharpen?: SliceSharpen } } }[]): Map<string, { cuts: Cut[]; from: string }> {
+  const out = new Map<string, { cuts: Cut[]; from: string }>();
+  for (const s of states) {
+    const live = Object.values(s.entries).find((e) => e.status === "active" && e.sharpen);
+    if (live?.sharpen) out.set(s.section, { cuts: live.sharpen.cuts, from: live.sharpen.from });
+  }
+  return out;
 }

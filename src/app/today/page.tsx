@@ -656,7 +656,6 @@ async function SharpenToday() {
   const recs = await loadRecords().catch(() => null);
   if (!recs) return null;
   const waiting = recs.filter((r) => r.active?.status === "trial");
-  const kept = recs.filter((r) => r.active?.status === "kept").length;
   const sign = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}u`;
   return (
     <Section
@@ -703,7 +702,7 @@ async function SharpenToday() {
           })}
         </div>
       ) : (
-        <Empty>{`Nothing waiting for you. ${kept} ${kept === 1 ? "market is" : "markets are"} on a kept cut; every slice is checked each slate.`}</Empty>
+        <Empty>Nothing waiting for you. Every slice is checked each slate.</Empty>
       )}
     </Section>
   );

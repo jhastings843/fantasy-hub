@@ -3,8 +3,10 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, validToken } from "@/lib/auth/session";
-import { loadRecord, loadRecords, saveRecord, type SectionReport, type SharpenRecord } from "@/lib/learning/refine";
-import { keepIt, restart, switchBack, type Refinement } from "@/lib/learning/refine-core";
+import { loadRecord, loadRecords, saveRecord, SHARPEN_SECTIONS, type SectionReport, type SharpenRecord } from "@/lib/learning/refine";
+import { cutsKey, DECLINE_DAYS, keepIt, restart, seasonFor, switchBack, type Refinement } from "@/lib/learning/refine-core";
+import { loadSection, setSliceSharpen } from "@/lib/learning/store";
+import type { SliceSharpen } from "@/lib/learning/engine";
 import { MIN_BETS, MIN_WINS, type Stats } from "@/lib/learning/sharpen";
 import { sectionName } from "@/lib/notify/golive";
 import { PageHead, Section, Spotlight, Row, Chip, Disclosure, Num, Empty } from "@/components/hh/ui";
@@ -29,8 +31,23 @@ async function act(form: FormData) {
   const what = String(form.get("what") ?? "");
   const rec = await loadRecord(section);
   const now = new Date();
-  const next = what === "keep" ? keepIt(rec, id, now) : what === "back" ? switchBack(rec, id, now) : what === "restart" ? restart(rec, now) : rec;
-  if (next !== rec) await saveRecord(next);
+  const season = seasonFor(section, now);
+  if (what === "keep" && rec.active?.id === id) {
+    // Kept: the cut becomes part of the slice (the learner's record, rollback and the next check all use it).
+    const slice = rec.active.slice;
+    const had = (await loadSection(section, season)).entries[slice]?.sharpen;
+    const k = keepIt(rec, id, now, had);
+    if (k && (await setSliceSharpen(section, season, slice, k.cut))) await saveRecord(k.rec);
+  } else if (what === "full") {
+    // Take a kept cut off the slice: the full slice again, and the cut isn't suggested again for 30 days.
+    const slice = String(form.get("slice") ?? "");
+    const had = (await loadSection(section, season)).entries[slice]?.sharpen;
+    if (had && (await setSliceSharpen(section, season, slice, null)))
+      await saveRecord({ ...rec, declined: [...rec.declined, { key: cutsKey(had.cuts), until: new Date(now.getTime() + DECLINE_DAYS * 86_400_000).toISOString() }] });
+  } else {
+    const next = what === "back" ? switchBack(rec, id, now) : what === "restart" ? restart(rec, now) : rec;
+    if (next !== rec) await saveRecord(next);
+  }
   redirect(`/sharpen?done=${encodeURIComponent(what)}#${section}`);
 }
 
@@ -60,11 +77,12 @@ function Numbers({ label, st, strong }: { label: string; st: Stats; strong?: boo
   );
 }
 
-function Button({ section, id, what, children, quiet }: { section: string; id?: string; what: "keep" | "back" | "restart"; children: string; quiet?: boolean }) {
+function Button({ section, id, slice, what, children, quiet }: { section: string; id?: string; slice?: string; what: "keep" | "back" | "restart" | "full"; children: string; quiet?: boolean }) {
   return (
     <form action={act}>
       <input type="hidden" name="section" value={section} />
       {id && <input type="hidden" name="id" value={id} />}
+      {slice && <input type="hidden" name="slice" value={slice} />}
       <input type="hidden" name="what" value={what} />
       <button
         type="submit"
@@ -150,13 +168,63 @@ function Report({ rec, canAct }: { rec: SharpenRecord; canAct: boolean }) {
   );
 }
 
+function KeptRow({ section, sliceLabel, slice, cut, canAct }: { section: string; sliceLabel: string; slice: string; cut: SliceSharpen; canAct: boolean }) {
+  return (
+    <Row className="!block">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <b className="text-hh-ink">{sectionName(section)}</b>
+        <span className="text-xs text-hh-muted">{`kept ${day(cut.keptAt)}`}</span>
+      </div>
+      <p className="mt-1 text-sm text-hh-ink-2">
+        {sliceLabel}
+        <span className="text-hh-muted">{", bet only at "}</span>
+        <b className="text-hh-ink">{cut.label}</b>
+      </p>
+      {cut.before && cut.after && (
+        <p className="mt-1 text-xs text-hh-muted">
+          {"When kept: "}
+          <Num>{cut.before.perSlate.toFixed(1)}</Num>
+          {" → "}
+          <Num>{cut.after.perSlate.toFixed(1)}</Num>
+          {" a slate, "}
+          <Num tone={cut.before.units >= 0 ? "pos" : "neg"}>{u(cut.before.units)}</Num>
+          {" → "}
+          <Num tone={cut.after.units >= 0 ? "pos" : "neg"}>{u(cut.after.units)}</Num>
+        </p>
+      )}
+      {canAct && (
+        <Disclosure summary="Take it off">
+          <p className="mb-2">The slice goes back to every bet it keeps from the next slate, and this cut isn&apos;t suggested again for 30 days.</p>
+          <Button section={section} slice={slice} what="full" quiet>Back to the full slice</Button>
+        </Disclosure>
+      )}
+    </Row>
+  );
+}
+
 export default async function SharpenPage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
   const q = await searchParams;
-  const [recs, canAct] = await Promise.all([loadRecords(), unlocked()]);
+  const [recs, canAct, states] = await Promise.all([
+    loadRecords(),
+    unlocked(),
+    Promise.all(SHARPEN_SECTIONS.map((sec) => loadSection(sec, seasonFor(sec)).catch(() => null))),
+  ]);
   const waiting = recs.filter((r) => r.active?.status === "trial");
-  const kept = recs.filter((r) => r.active?.status === "kept");
+  // Kept cuts live in the slice itself (learner state), so they read from there.
+  const kept = SHARPEN_SECTIONS.flatMap((sec, i) =>
+    Object.values(states[i]?.entries ?? {}).flatMap((e) => (e.sharpen && (e.status === "active" || e.activatedAt) ? [{ section: sec, slice: e.id, sliceLabel: e.label, cut: e.sharpen }] : [])),
+  );
   const reported = recs.filter((r) => r.report);
-  const done = q.done === "keep" ? "Kept." : q.done === "back" ? "Switched back: the full slice from the next slate." : q.done === "restart" ? "Restarted from the next slate." : null;
+  const done =
+    q.done === "keep"
+      ? "Kept: it's part of the slice now."
+      : q.done === "back"
+        ? "Switched off: the slice as it was from the next slate."
+        : q.done === "full"
+          ? "Taken off: the full slice from the next slate."
+          : q.done === "restart"
+            ? "Restarted as a trial from the next slate."
+            : null;
   return (
     <main className={s.page}>
       <div className="mx-auto flex w-full min-w-0 max-w-[1104px] flex-col gap-8">
@@ -174,18 +242,8 @@ export default async function SharpenPage({ searchParams }: { searchParams: Prom
             </div>
           </Spotlight>
         )}
-        <Section label="Cuts in force" aside={<Num>{kept.length}</Num>}>
-          {kept.length ? (
-            <div className="flex flex-col gap-6">
-              {kept.map((r) => (
-                <CutCard key={r.section} r={r.active!} canAct={canAct}>
-                  <Button section={r.section} id={r.active!.id} what="back" quiet>Switch back to the full slice</Button>
-                </CutCard>
-              ))}
-            </div>
-          ) : (
-            <Empty>No market is on a cut right now.</Empty>
-          )}
+        <Section label="Part of the slice now" aside="kept cuts, judged like any slice">
+          {kept.length ? kept.map((k) => <KeptRow key={`${k.section}|${k.slice}`} {...k} canAct={canAct} />) : <Empty>No slice has a kept cut yet.</Empty>}
         </Section>
         <Section label="Latest check, every market" aside="once a slate, after each review">
           {reported.length ? reported.map((r) => <Report key={r.section} rec={r} canAct={canAct} />) : <Empty>No check has run yet. Each market is checked after its next review.</Empty>}
@@ -198,7 +256,8 @@ export default async function SharpenPage({ searchParams }: { searchParams: Prom
           <p className="mt-2">
             A version passes when both halves of the season made money, it kept {MIN_BETS}+ bets and {MIN_WINS}+ winners, it drops at least 10% of the bets, and it
             either makes more units (by 1u or 5%) or keeps 75%+ of the units on half the bets or fewer. A market changes its cut at most once a week; a cut you switch
-            back from is not tried again for 30 days; a cut that stops beating the full slice is ended.
+            back from is not tried again for 30 days. Once kept, a cut is part of the slice: the learner&apos;s record, its rollback rule and the next check all
+            use the cut bets, and the next check looks for a sharper version on top of it.
           </p>
         </Disclosure>
       </div>

@@ -24,7 +24,15 @@
 // full slice each week (`keep`), and Jack keeps or switches back each one.
 
 import { implied } from "@/lib/props/parse";
-import { tOf } from "./engine";
+
+/** One-sample t of xs against 0, capped (engine.ts tOf; copied so the engine can import this file). */
+function tOf(xs: number[]): number {
+  if (!xs.length) return 0;
+  const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const sd = xs.length > 1 ? Math.sqrt(xs.reduce((t, x) => t + (x - mean) ** 2, 0) / (xs.length - 1)) : 0;
+  const raw = sd > 0 ? mean / (sd / Math.sqrt(xs.length)) : mean > 0 ? 99 : mean < 0 ? -99 : 0;
+  return Math.round(Math.max(-99, Math.min(99, raw)) * 100) / 100;
+}
 
 export interface SharpenBet {
   game: string;

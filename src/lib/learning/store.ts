@@ -1,6 +1,6 @@
 import "server-only";
 import { redis } from "@/lib/redis/client";
-import { emptyState, expand, register, review, reviewDue, type Bet, type Candidate, type Gate, type JournalLine, type SectionState } from "./engine";
+import { emptyState, expand, register, review, reviewDue, type Bet, type Candidate, type Gate, type JournalLine, type SectionState, type SliceSharpen } from "./engine";
 import { notifyJournal } from "@/lib/notify/golive";
 import { sharpenAfterReview } from "./sharpen-run";
 
@@ -109,4 +109,18 @@ export async function reviewIfDue(section: string, season: number, week: number,
   // Is there a better version of the live slice (or the one closest to going live)? Once a slate, right after the review.
   await sharpenAfterReview(section, gate, state, expand({ ...state, carried: prev.carried }, cands), now);
   return journal;
+}
+
+/**
+ * Make a sharpen cut part of a slice, or take it off (null): Jack kept it or switched back (/sharpen).
+ * Returns false when the slice isn't in the section's state.
+ */
+export async function setSliceSharpen(section: string, season: number, slice: string, cut: SliceSharpen | null): Promise<boolean> {
+  const state = await loadSection(section, season);
+  const e = state.entries[slice];
+  if (!e) return false;
+  if (cut) e.sharpen = cut;
+  else delete e.sharpen;
+  await redis.set(stateKey(section, season), saved(state));
+  return true;
 }

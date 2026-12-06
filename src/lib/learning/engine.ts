@@ -21,6 +21,7 @@
 // Pure: lib/learning/store.ts does the Redis side.
 
 import { decideScheme, stakingBase, stakingTable, SCHEME, type StakeChoice, type StakingTable } from "@/lib/props/staking";
+import { applyCuts, type Cut, type Stats } from "./sharpen";
 
 export interface Bet {
   /** Game key; bets with the same key share one unit of evidence. */
@@ -114,6 +115,23 @@ export interface Entry {
   probation?: { stake: number; until?: string };
   /** Past live stretches, kept when a stronger slice took its place (it went back to collecting and can win the slot back). */
   stints?: { from: string; to: string; probation?: { stake: number; until?: string } }[];
+  /**
+   * A sharpen cut Jack kept (lib/learning/sharpen.ts, 2026-12-06: "once it does, that becomes the norm and becomes a
+   * part of the collecting/checking pool"). The slice IS the sharper version from then on: expand() cuts its bets
+   * everywhere (reviews, rollback, views, the next sharpen check), and staking bets only what the cut keeps.
+   */
+  sharpen?: SliceSharpen;
+}
+
+export interface SliceSharpen {
+  cuts: Cut[];
+  label: string;
+  /** Live bets kicking off from here are cut (the learner's record is cut over the whole season). */
+  from: string;
+  keptAt: string;
+  /** The slice before and after, when Jack kept it. */
+  before?: Stats;
+  after?: Stats;
 }
 
 /**
@@ -168,6 +186,11 @@ const NEW_GENERATED = 2;
 /** The code's slices plus the learner's own combinations, rebuilt from the same bets each run. */
 export function expand(s: SectionState, cands: Candidate[]): Candidate[] {
   if (s.carried) cands = cands.map((c) => (s.carried![c.id]?.length ? { ...c, bets: [...s.carried![c.id], ...c.bets] } : c));
+  // A kept sharpen cut is part of the slice: its bets are the cut ones, every season.
+  cands = cands.map((c) => {
+    const cut = s.entries[c.id]?.sharpen;
+    return cut ? { ...c, bets: applyCuts(cut.cuts, c.bets) } : c;
+  });
   const byId = new Map(cands.map((c) => [c.id, c]));
   const out = [...cands];
   for (const g of s.generated ?? []) {
