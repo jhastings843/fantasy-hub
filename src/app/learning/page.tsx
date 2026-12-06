@@ -262,6 +262,15 @@ export default async function LearningPage() {
             loses after that.
           </p>
           </Disclosure>
+          <Link href="/sharpen" className="flex min-h-11 items-center justify-between gap-4 border-b border-hh-line py-3 text-hh-accent-ink">
+            <span className={s.navBtnText}>
+              <b>Sharpen</b>
+              <span>Each slate, every slice is checked for a version that makes as much or more on fewer bets</span>
+            </span>
+            <span className={s.navBtnArrow} aria-hidden>
+              →
+            </span>
+          </Link>
           <Link href="/learning/forecast" className="flex min-h-11 items-center justify-between gap-4 border-b border-hh-line py-3 text-hh-accent-ink">
             <span className={s.navBtnText}>
               <b>Go-live forecast</b>

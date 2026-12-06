@@ -74,6 +74,8 @@ export interface Rundown {
   totals: { wins: number; losses: number; pushes: number; units: number; seasonUnits: number | null };
   markets: MarketOut[];
   movers: Mover[];
+  /** Sharpen trials waiting for Jack's keep or switch back (lib/learning/refine.ts), with a link to /sharpen. */
+  sharpen?: { text: string; href: string }[];
 }
 
 export const STREAK_MIN = 4;
@@ -245,4 +247,10 @@ export function oneSentence(text: string, max = 180): string {
   const first = flat.match(/^.*?[.!?](\s|$)/)?.[0]?.trim() ?? flat;
   const out = first.length > max ? `${first.slice(0, max - 1).trimEnd()}…` : first;
   return /[.!?…]$/.test(out) ? out : `${out}.`;
+}
+
+/** A waiting sharpen trial as one Rundown line. */
+export function sharpenLine(x: { name: string; label: string; before: { perSlate: number; units: number }; after: { perSlate: number; units: number } }): string {
+  const u = (n: number) => `${n >= 0 ? "+" : "-"}${Math.abs(n).toFixed(1)}u`;
+  return `${x.name} is betting a sharper version on trial: ${x.label} (${x.after.perSlate.toFixed(1)} a slate instead of ${x.before.perSlate.toFixed(1)}, ${u(x.after.units)} vs ${u(x.before.units)} this season). Keep it or switch back.`;
 }

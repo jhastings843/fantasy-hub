@@ -83,3 +83,12 @@ describe("rundown helpers", () => {
     expect(oneSentence("Activated edge 2+. It beat the parent by 2.1 SE.")).toBe("Activated edge 2+.");
   });
 });
+
+import { sharpenLine } from "./assemble";
+describe("sharpenLine", () => {
+  it("says what changed with the numbers", () => {
+    expect(sharpenLine({ name: "NFL Anytime TD", label: "edge 5+ points and +2000 or shorter", before: { perSlate: 17.56, units: 35.7 }, after: { perSlate: 3.61, units: 40.3 } })).toBe(
+      "NFL Anytime TD is betting a sharper version on trial: edge 5+ points and +2000 or shorter (3.6 a slate instead of 17.6, +40.3u vs +35.7u this season). Keep it or switch back.",
+    );
+  });
+});

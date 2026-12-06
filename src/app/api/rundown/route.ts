@@ -1,4 +1,6 @@
-import { assembleRundown, isDate, yesterdayEt } from "@/lib/rundown/assemble";
+import { assembleRundown, isDate, sharpenLine, yesterdayEt } from "@/lib/rundown/assemble";
+import { loadRecords } from "@/lib/learning/refine";
+import { sectionName } from "@/lib/notify/golive";
 import { loadRundownInputs } from "@/lib/rundown/store";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +21,16 @@ export async function GET(request: Request) {
   const date = new URL(request.url).searchParams.get("date") ?? yesterdayEt(now);
   if (!isDate(date)) return Response.json({ ok: false, error: "date must be YYYY-MM-DD" }, { status: 400 });
   const { sources, events, problems } = await loadRundownInputs(date);
-  const body = assembleRundown({ date, now, baseUrl: process.env.NEXT_PUBLIC_APP_URL ?? "https://fantasy-hub-tan.vercel.app", sources, events });
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://fantasy-hub-tan.vercel.app";
+  const body = assembleRundown({ date, now, baseUrl, sources, events });
+  // Sharpen trials waiting for Jack, listed every morning until he keeps one or switches back.
+  try {
+    const waiting = (await loadRecords()).filter((r) => r.active?.status === "trial");
+    if (waiting.length)
+      body.sharpen = waiting.map((r) => ({ text: sharpenLine({ name: sectionName(r.section), label: r.active!.label, before: r.active!.evidence.before, after: r.active!.evidence.after }), href: `${baseUrl}/sharpen#${r.section}` }));
+  } catch (e) {
+    problems.push(`sharpen: ${e instanceof Error ? e.message : String(e)}`);
+  }
   const headers: Record<string, string> = { "cache-control": "no-store" };
   if (problems.length) headers["x-rundown-problems"] = problems.join(" | ").replace(/[^\x20-\x7e]/g, "").slice(0, 1000);
   return Response.json(body, { headers });
