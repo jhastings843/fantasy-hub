@@ -78,6 +78,11 @@ describe("Live slices mark bets", () => {
     expect(attdStaked(es, "2026-10-28T17:00:00Z", 0.45, 150)).toBe(false); // 5 points only
     expect(attdStaked(es, "2026-10-26T17:00:00Z", 0.5, 150)).toBe(false); // kicked off before it went live
     expect(attdStaked([entry("attd:edge10", "rolled-back", live)], "2026-10-28T17:00:00Z", 0.5, 150)).toBe(false);
+    // From Dec 6 a live slice stakes only 5+ points over DK's break-even (40% at +150).
+    const v = [entry("attd:value", "active", live)];
+    expect(attdStaked(v, "2026-12-06T18:00:00Z", 0.44, 150)).toBe(false);
+    expect(attdStaked(v, "2026-12-06T18:00:00Z", 0.46, 150)).toBe(true);
+    expect(attdStaked(v, "2026-11-30T18:00:00Z", 0.44, 150)).toBe(true); // before the rule
   });
 
   it("Lottos: the capped slice and the ticket", () => {
