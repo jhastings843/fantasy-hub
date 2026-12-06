@@ -4,6 +4,7 @@ import { push } from "./pushover";
 import { stakedToday } from "@/lib/props/staked";
 import { takeFreshReads } from "@/lib/props/fresh";
 import { pushable, stakedPush, type StakedBet } from "@/lib/props/staked-core";
+import { recordSent, toSent } from "@/lib/props/sent";
 
 // One Pushover push per staked prop or NBA bet, before lock (Jack,
 // 2026-11-02). Runs on every pulse (15 minutes): a bet is pushed the first
@@ -29,6 +30,8 @@ export async function pushStakedBets(bets: StakedBet[], now: Date): Promise<{ pu
     }
     try {
       if ((await redis.set(stakedKey(b.id), now.toISOString(), { nx: true, ex: KEEP })) !== "OK") continue;
+      // The sent-bet ledger the rundown grades live sections from; never blocks the push.
+      await recordSent(toSent(b, now)).catch(() => null);
       if ((await push(stakedPush(b, appUrl()))).pushed) pushed++;
     } catch {
       /* the next bet still gets its chance */

@@ -32,7 +32,13 @@ import { getPool } from "@/lib/survivor/state";
 import { POOLS } from "@/lib/survivor/pools";
 import { SEASON as SURVIVOR_SEASON } from "@/lib/survivor/report";
 import { entryStatus } from "@/lib/survivor/status";
+import { OUR_SECTION } from "@/lib/models/learn";
+import { PROPS_SECTION } from "@/lib/props/learn";
+import { FTD_SECTION } from "@/lib/firsttd/learn";
+import { loadFbSent } from "@/lib/props/fb-lock";
+import { loadSent } from "@/lib/props/sent";
 import { american, etDay, oneSentence, type MarketSource, type Play, type RundownEvent } from "./assemble";
+import { attdSentPlays, fbSentPlays } from "./sent-plays";
 
 const LEAGUE_LABEL: Record<League, string> = { nfl: "NFL", cfb: "College" };
 const line = (x: number) => (x > 0 ? `+${x}` : `${x}`);
@@ -168,11 +174,14 @@ async function nbaProps(season: number): Promise<{ sources: MarketSource[]; view
       price: american(b.price),
     })),
   );
+  // Once First Basket bets go out (the locked top 2 a day, fb-lock.ts), the email grades those, not every edge.
+  const sentDays = await loadFbSent();
+  const scorerOf = new Map(v.fb.graded.map((g) => [g.event, g.board.result === undefined ? undefined : (g.board.result?.player ?? null)] as const));
+  const fbSource: MarketSource = sentDays.length
+    ? { key: "nba-first-basket", label: "NBA first basket", sport: "nba", issued: true, hasUnits: true, plays: fbSentPlays(sentDays.map(({ date, sent }) => ({ date, bets: sent.bets })), scorerOf) }
+    : { key: "nba-first-basket", label: "NBA first basket", sport: "nba", issued: false, hasUnits: true, plays: fb };
   return {
-    sources: [
-      { key: "nba-props", label: "NBA props", sport: "nba", issued: false, hasUnits: true, plays: propPlays(v.graded) },
-      { key: "nba-first-basket", label: "NBA first basket", sport: "nba", issued: false, hasUnits: true, plays: fb },
-    ],
+    sources: [{ key: "nba-props", label: "NBA props", sport: "nba", issued: false, hasUnits: true, plays: propPlays(v.graded) }, fbSource],
     views: [
       ["nba-props", v.learning],
       ["nba-first-basket", v.fb.learning],
@@ -204,7 +213,10 @@ async function firstTd(season: number): Promise<{ sources: MarketSource[]; views
 }
 
 async function anytimeTd(season: number): Promise<{ sources: MarketSource[]; views: [string, SectionView][] }> {
-  const [graded, learning] = await Promise.all([attdGraded(season), getAttdLearning(season)]);
+  const [graded, learning, sent] = await Promise.all([attdGraded(season), getAttdLearning(season), loadSent(SECTIONS.nflAttd)]);
+  // Live and betting: the bets that went out, at the stake and price sent (sent.ts), not every edge.
+  if (sent.length)
+    return { sources: [{ key: "nfl-anytime-td", label: "NFL anytime TD", sport: "nfl", issued: true, hasUnits: true, plays: attdSentPlays(sent, graded) }], views: [["nfl-anytime-td", learning]] };
   // The learner's parent slice, "Our chance above DK's break-even", 1u at DK's price (sections.ts attdCandidates).
   const keep = ATTD_SLICES.find(([id]) => id === "attd:value")![2];
   const plays: Play[] = graded.flatMap((g) =>
@@ -373,6 +385,12 @@ export async function loadRundownInputs(date: string): Promise<{ sources: Market
     safe("Reviews", otherEvents, []),
   ]);
   const props = [nbaP, nflP, ftd, attd, boards];
+  // A section betting live that the rundown still shows edge by edge: say so rather than mix the two.
+  const ungraded = [PROPS_SECTION.nfl, PROPS_SECTION.nba, FTD_SECTION, OUR_SECTION.nflProps, OUR_SECTION.nflFirstTd, OUR_SECTION.nbaProps, SECTIONS.nbaLotto, SECTIONS.nbaKotc];
+  const sentCounts = await Promise.all(ungraded.map((id) => loadSent(id).then((x) => x.length).catch(() => 0)));
+  ungraded.forEach((id, i) => {
+    if (sentCounts[i]) problems.push(`${id}: ${sentCounts[i]} bets sent, but the rundown still counts this section's edges (no bet grader yet)`);
+  });
   return {
     sources: [...nfl, ...cfb, ...nbaPicks, ...props.flatMap((x) => x.sources), ...pool, ...surv],
     events: [...events, ...sectionEvents(props.flatMap((x) => x.views))],
