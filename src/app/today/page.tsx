@@ -525,10 +525,6 @@ export default async function TodayPage() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-8">
-          <Suspense fallback={null}>
-            <SharpenToday />
-          </Suspense>
-
         <Section
           id="t-research"
           label="Research desks"
@@ -542,6 +538,10 @@ export default async function TodayPage() {
             <ResearchFeed />
           </Suspense>
         </Section>
+
+          <Suspense fallback={null}>
+            <SharpenToday />
+          </Suspense>
 
           <Suspense fallback={null}>
             <PortfolioToday />
