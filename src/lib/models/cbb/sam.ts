@@ -91,9 +91,11 @@ const labelled = (card: string, label: string) => {
 };
 
 /** Every game card on his page. Throws when the page has cards but none read (he changed the layout). */
-export function parseSamCbb(html: string): { updated: string | null; rows: SamCbbRow[]; unread: number } {
+export function parseSamCbb(html: string): { updated: string | null; slate: string | null; rows: SamCbbRow[]; unread: number } {
   const cards = [...html.matchAll(/<article class="game"[\s\S]*?<\/article>/g)].map((m) => m[0]);
   const updated = /<div class="stamp">([^<]*)<\/div>/.exec(html)?.[1]?.trim() ?? null;
+  // His heading names the slate: "<h1>December 6 Projections.</h1>".
+  const slate = /<h1[^>]*>\s*([A-Z][a-z]+ \d{1,2})\s+Projections/.exec(html)?.[1] ?? null;
   const rows: SamCbbRow[] = [];
   let unread = 0;
   for (const card of cards) {
@@ -133,7 +135,23 @@ export function parseSamCbb(html: string): { updated: string | null; rows: SamCb
     });
   }
   if (cards.length && !rows.length) throw new Error(`Sam's CBB page has ${cards.length} game cards but none read: his layout changed`);
-  return { updated, rows, unread };
+  return { updated, slate, rows, unread };
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/**
+ * Is his page on today's slate? From midnight Eastern until his morning update
+ * it still shows yesterday's games (Dec 6 2026: "December 5" cards read at
+ * 10:00 AM matched nothing on today's board and paged Jack). No slate in the
+ * heading: trust the page, as before.
+ *
+ *   samSlateIsToday("December 5", "2026-12-06") -> false
+ */
+export function samSlateIsToday(slate: string | null, today: string): boolean {
+  if (!slate) return true;
+  const [, m, d] = today.split("-").map(Number);
+  return slate === `${MONTHS[m - 1]} ${d}`;
 }
 
 /** A board game's teams, enough to match his cards (ESPN `name` is the school, e.g. "Ohio"). */

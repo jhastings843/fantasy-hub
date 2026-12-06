@@ -2,7 +2,7 @@ import "server-only";
 import { redis } from "@/lib/redis/client";
 import { watchProblems } from "@/lib/notify/problems";
 import { boardFor, cbbSeason } from "./store";
-import { SAM_DAY, SAM_DAYS, SAM_PRE, fetchSamCbb, matchSamRows, mergeSam, parseSamCbb, samPreOf, type SamCbbDay } from "./sam";
+import { SAM_DAY, SAM_DAYS, SAM_PRE, fetchSamCbb, matchSamRows, mergeSam, parseSamCbb, samPreOf, samSlateIsToday, type SamCbbDay } from "./sam";
 
 // Sam's CBB page into Redis (tracked only; sam.ts has the page and its signs).
 // His page shows today's games, so the pulse reads it every ~25 minutes and a
@@ -26,6 +26,8 @@ export async function ingestSamCbb(now = new Date(), html?: string): Promise<Sam
   if (!page.rows.length) return { skipped: "his page has no games up" };
   const at = now.toISOString();
   const date = etDate(now);
+  // Until his morning update his page is still on yesterday's slate: nothing of today's to read.
+  if (!samSlateIsToday(page.slate, date)) return { skipped: `his page is still on ${page.slate}` };
   const next = etDate(new Date(now.getTime() + 86_400_000));
   const boards = (await Promise.all([date, next].map((d) => boardFor(d.replace(/-/g, ""))))).flat();
   if (!boards.length) throw new Error(`No college basketball games on our board for ${date} to match Sam's page against.`);

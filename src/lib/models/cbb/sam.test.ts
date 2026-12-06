@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { matchSamRows, mergeSam, parseSamCbb, samPreOf } from "./sam";
+import { matchSamRows, mergeSam, parseSamCbb, samPreOf, samSlateIsToday } from "./sam";
 import { CBB_SLICES, betOf, type Read } from "./learn";
 
 const html = readFileSync("test/fixtures/picks/sam-cbb-board.html", "utf8");
@@ -29,6 +29,21 @@ describe("parseSamCbb (Nov 25 page)", () => {
   });
   it("reads an empty page as no rows", () => {
     expect(parseSamCbb("<main>coming soon</main>").rows).toEqual([]);
+  });
+});
+
+describe("samSlateIsToday (his page stays on yesterday's slate until his morning update)", () => {
+  it("reads the slate from his heading", () => {
+    expect(parseSamCbb(html).slate).toBe("November 25");
+    expect(parseSamCbb("<main>coming soon</main>").slate).toBeNull();
+  });
+  it("matches only today's Eastern date", () => {
+    expect(samSlateIsToday("November 25", "2026-11-25")).toBe(true);
+    expect(samSlateIsToday("December 5", "2026-12-06")).toBe(false);
+    expect(samSlateIsToday("December 6", "2026-12-06")).toBe(true);
+  });
+  it("trusts the page when it carries no slate date", () => {
+    expect(samSlateIsToday(null, "2026-12-06")).toBe(true);
   });
 });
 
