@@ -25,6 +25,8 @@ import type { ModelRow } from "../picks/board";
 import { playerPropHref } from "../picks/hrefs";
 import { LEAGUE_NAME, kickoffEt, line, price, rec } from "../picks/ui";
 import { Call, Chip, Disclosure, Empty, Num, PageHead, Section, Spotlight, Stat, type Tone } from "@/components/hh/ui";
+import { loadRecords } from "@/lib/learning/refine";
+import { sectionName } from "@/lib/notify/golive";
 import { Meter, Sparkline } from "@/components/hh/charts";
 import { TeamEdge } from "@/components/hh/team";
 import { LiveScore } from "@/components/hh/LiveScore";
@@ -523,6 +525,10 @@ export default async function TodayPage() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-8">
+          <Suspense fallback={null}>
+            <SharpenToday />
+          </Suspense>
+
         <Section
           id="t-research"
           label="Research desks"
@@ -638,6 +644,68 @@ function QuietSpot() {
         Open Picks <ChevronRight size={15} aria-hidden />
       </Link>
     </Spotlight>
+  );
+}
+
+/**
+ * Sharpen trials waiting for Jack (Jack, 2026-12-06: "a needs you sharpen
+ * section on right side of today page"). A market betting a sharper version on
+ * trial stays here until he keeps it or switches back on /sharpen.
+ */
+async function SharpenToday() {
+  const recs = await loadRecords().catch(() => null);
+  if (!recs) return null;
+  const waiting = recs.filter((r) => r.active?.status === "trial");
+  const kept = recs.filter((r) => r.active?.status === "kept").length;
+  const sign = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}u`;
+  return (
+    <Section
+      id="t-sharpen"
+      label={
+        <span className="inline-flex items-center gap-2">
+          Needs you · Sharpen
+          {waiting.length > 0 && <Chip tone="gold">{`${waiting.length} waiting`}</Chip>}
+        </span>
+      }
+      aside={
+        <Link href="/sharpen" className="inline-flex min-h-11 items-center gap-0.5 font-semibold text-hh-accent-ink hover:underline">
+          Sharpen<ChevronRight size={14} aria-hidden />
+        </Link>
+      }
+    >
+      {waiting.length ? (
+        <div className="flex flex-col">
+          {waiting.map((r) => {
+            const a = r.active!;
+            const { before, after } = a.evidence;
+            return (
+              <Link key={r.section} href={`/sharpen#${r.section}`} className="group flex min-h-11 items-start justify-between gap-3 border-t border-hh-line py-3 first:border-t-0 first:pt-0">
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-hh-ink group-hover:text-hh-accent-ink">{sectionName(r.section)}</span>
+                  <span className="block text-sm text-hh-ink-2">{`Betting ${a.label} on trial`}</span>
+                  <span className="mt-0.5 block text-xs text-hh-muted">
+                    <Num>{before.perSlate.toFixed(1)}</Num>
+                    {" → "}
+                    <Num>{after.perSlate.toFixed(1)}</Num>
+                    {" a slate · "}
+                    <Num tone={before.units >= 0 ? "pos" : "neg"}>{sign(before.units)}</Num>
+                    {" → "}
+                    <Num tone={after.units >= 0 ? "pos" : "neg"}>{sign(after.units)}</Num>
+                    {" this season"}
+                  </span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-hh-accent-ink">
+                  Keep or switch back
+                  <ChevronRight size={14} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <Empty>{`Nothing waiting for you. ${kept} ${kept === 1 ? "market is" : "markets are"} on a kept cut; every slice is checked each slate.`}</Empty>
+      )}
+    </Section>
   );
 }
 
