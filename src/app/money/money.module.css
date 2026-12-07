@@ -374,6 +374,8 @@
 .botMark span { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-family: var(--font-plex-mono), monospace; font-size: 10.5px; color: var(--mute); white-space: nowrap; }
 .botMark.botBrake { background: var(--neg); }
 .botMark.botBrake span { color: var(--neg); }
+.botMark.ddTarget { background: var(--pos); }
+.botMark.ddTarget span { color: var(--pos); }
 .botMark.botNow span { top: -17px; color: var(--ink); font-weight: 600; }
 
 /* Pump Desk card (Money overview): two compact desk rows and a link out. */

@@ -14,6 +14,8 @@ import { PhilWhatIf } from "./PhilWhatIf";
 import { IntradayHero, IntradayTab } from "./IntradayTab";
 import { PumpCard } from "./PumpCard";
 import { getPump, type PumpSummary } from "@/lib/money/pump";
+import { DayDeskPanel } from "./DayDeskPanel";
+import { getDayDesk } from "@/lib/money/daydesk";
 import { BotPanel } from "./BotPanel";
 import { OptionsHero, OptionsTab } from "./OptionsTab";
 import { SatelliteTab, WeatherTotalHero } from "./SatelliteTab";
@@ -1809,6 +1811,8 @@ export default async function MoneyView({ tab }: { tab: MoneyTab }) {
   const snap = v?.snapshot;
   // Pump Desk card (overview only). A failed read just shows "no data yet".
   const pump = tab === "overview" ? await getPump().catch(() => null) : null;
+  // Day Desk section (Day Trader tab only). A failed read shows the "not connected yet" panel.
+  const dayDesk = tab === "intraday" ? await getDayDesk().catch(() => null) : null;
   // Which desk this tab is, for its "Checked 6 min ago" line (Jack, 2026-11-09).
   const deskOf: Partial<Record<MoneyTab, DeskId>> = { phil: "phil", kalshi: "gus", books: "books", trends: "trends", intraday: "intraday", options: "options", weather: "weather" };
   const desk = deskOf[tab];
@@ -1885,6 +1889,7 @@ export default async function MoneyView({ tab }: { tab: MoneyTab }) {
           ? (snap.trends.error ? <p className={s.error}>{snap.trends.error}</p> : <TrendsTab tr={snap.trends} />)
           : <p className={s.calm}>The trend book hasn&apos;t posted yet. It reports after the next 6:30am run.</p>)}
         {v && tab === "intraday" && snap?.daytradeBot && <BotPanel d={snap.daytradeBot} />}
+        {tab === "intraday" && <DayDeskPanel d={dayDesk} now={now} />}
         {v && tab === "intraday" && snap?.intraday && !snap.intraday.error && <IntradayHero d={snap.intraday} />}
         {v && tab === "intraday" && snap && (snap.intraday
           ? (snap.intraday.error ? <p className={s.error}>{`The Day Trader desk failed: ${snap.intraday.error}`}</p> : <IntradayTab d={snap.intraday} />)
