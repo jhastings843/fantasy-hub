@@ -66,3 +66,22 @@ export async function getPump(): Promise<PumpSummary | null> {
   const raw = await redis.get<unknown>(KEY);
   return isPumpSummary(raw) ? raw : null;
 }
+
+/**
+ * "Waiting for you" lines for the morning rundown: only problems Pump Desk could not fix itself
+ * (it sends them as script.needsYou), plus one line if the desk itself has gone quiet for 2+ hours.
+ */
+export function pumpNeedsYou(p: PumpSummary | null, now: number): { text: string; href: string }[] {
+  if (!p) return [];
+  const href = p.url;
+  const quietH = (now - p.at) / 3_600_000;
+  if (quietH >= 2) return [{ text: `Pump Desk has not reported for ${Math.floor(quietH)}h. Check the Railway service (pump-desk).`, href }];
+  const raw = (p.script as { needsYou?: unknown }).needsYou;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((x): x is { text: string } => !!x && typeof (x as { text?: unknown }).text === "string")
+    .map((x) => x.text.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 200))
+    .filter(Boolean)
+    .slice(0, 5)
+    .map((text) => ({ text, href }));
+}

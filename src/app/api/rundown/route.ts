@@ -2,6 +2,7 @@ import { assembleRundown, isDate, sharpenLine, yesterdayEt } from "@/lib/rundown
 import { loadRecords } from "@/lib/learning/refine";
 import { sectionName } from "@/lib/notify/golive";
 import { loadRundownInputs } from "@/lib/rundown/store";
+import { getPump, pumpNeedsYou } from "@/lib/money/pump";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -30,6 +31,13 @@ export async function GET(request: Request) {
       body.sharpen = waiting.map((r) => ({ text: sharpenLine({ name: sectionName(r.section), label: r.active!.label, before: r.active!.evidence.before, after: r.active!.evidence.after }), href: `${baseUrl}/sharpen#${r.section}` }));
   } catch (e) {
     problems.push(`sharpen: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  // Pump Desk problems it could not fix itself (paper memecoin desk on Railway).
+  try {
+    const pump = pumpNeedsYou(await getPump(), now.getTime());
+    if (pump.length) body.sharpen = [...(body.sharpen ?? []), ...pump];
+  } catch (e) {
+    problems.push(`pump: ${e instanceof Error ? e.message : String(e)}`);
   }
   const headers: Record<string, string> = { "cache-control": "no-store" };
   if (problems.length) headers["x-rundown-problems"] = problems.join(" | ").replace(/[^\x20-\x7e]/g, "").slice(0, 1000);
