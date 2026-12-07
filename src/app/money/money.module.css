@@ -375,3 +375,19 @@
 .botMark.botBrake { background: var(--neg); }
 .botMark.botBrake span { color: var(--neg); }
 .botMark.botNow span { top: -17px; color: var(--ink); font-weight: 600; }
+
+/* Pump Desk card (Money overview): two compact desk rows and a link out. */
+.pump { margin-top: 4px; }
+.pumpPill { display: inline-block; font-family: var(--font-plex-mono), monospace; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; vertical-align: 3px; margin-left: 6px; background: color-mix(in srgb, var(--gold) 18%, var(--surface)); color: var(--gold); }
+.pumpAge { font-family: var(--font-plex-mono), monospace; font-size: 11px; letter-spacing: .06em; color: var(--mute); }
+.pumpRow { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--rule); }
+.pumpName { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 15px; }
+.pumpDetail { font-size: 12.5px; color: var(--ink2); }
+.pumpNums { display: flex; align-items: baseline; gap: 18px; }
+.pumpBig, .pumpMid { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.pumpBig { font-family: var(--font-barlow), Impact, sans-serif; font-weight: 700; font-size: 26px; }
+.pumpMid { font-weight: 600; font-size: 16px; }
+.pumpBig small, .pumpMid small { font-family: var(--font-plex-mono), monospace; font-size: 10px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-top: 3px; }
+.pumpLink { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-plex-mono), monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); text-decoration: none; border-top: 1px solid var(--rule); }
+.pumpLink:hover { text-decoration: underline; }
+.pumpLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }

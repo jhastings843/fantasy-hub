@@ -12,6 +12,8 @@ import m from "./money.module.css";
 import { Term } from "./Term";
 import { PhilWhatIf } from "./PhilWhatIf";
 import { IntradayHero, IntradayTab } from "./IntradayTab";
+import { PumpCard } from "./PumpCard";
+import { getPump, type PumpSummary } from "@/lib/money/pump";
 import { BotPanel } from "./BotPanel";
 import { OptionsHero, OptionsTab } from "./OptionsTab";
 import { SatelliteTab, WeatherTotalHero } from "./SatelliteTab";
@@ -1613,7 +1615,7 @@ function PropsPanel({ sp }: { sp: Sports }) {
 
 /* --------------------------------------------------------- overview ---- */
 
-function Overview({ v }: { v: Awaited<ReturnType<typeof getMoneyView>> }) {
+function Overview({ v, pump, now }: { v: Awaited<ReturnType<typeof getMoneyView>>; pump: PumpSummary | null; now: number }) {
   const p = v.snapshot?.phil;
   const kp = v.snapshot?.gus;
   const wx = v.snapshot?.weather;
@@ -1733,6 +1735,7 @@ function Overview({ v }: { v: Awaited<ReturnType<typeof getMoneyView>> }) {
       </div>
       </div>
       </details>
+      <PumpCard p={pump} now={now} />
       <MoneyLogSection entries={moneyLog(v)} />
     </section>
   );
@@ -1804,6 +1807,8 @@ export default async function MoneyView({ tab }: { tab: MoneyTab }) {
     error = "load";
   }
   const snap = v?.snapshot;
+  // Pump Desk card (overview only). A failed read just shows "no data yet".
+  const pump = tab === "overview" ? await getPump().catch(() => null) : null;
   // Which desk this tab is, for its "Checked 6 min ago" line (Jack, 2026-11-09).
   const deskOf: Partial<Record<MoneyTab, DeskId>> = { phil: "phil", kalshi: "gus", books: "books", trends: "trends", intraday: "intraday", options: "options", weather: "weather" };
   const desk = deskOf[tab];
@@ -1818,7 +1823,8 @@ export default async function MoneyView({ tab }: { tab: MoneyTab }) {
   }
   // Server component on a force-dynamic page: reading the clock per request is the point.
   // eslint-disable-next-line react-hooks/purity
-  const age = snap ? (Date.now() - Date.parse(snap.generatedAt)) / 3600_000 : null;
+  const now = Date.now();
+  const age = snap ? (now - Date.parse(snap.generatedAt)) / 3600_000 : null;
   return (
     <main className={`${s.page} ${m.moneyPage}`}>
       <div className={s.wrap}>
@@ -1838,7 +1844,7 @@ export default async function MoneyView({ tab }: { tab: MoneyTab }) {
           <p className={s.calm}>Phil and the stock books have not reported yet. They post here from the Mac after their next run.</p>
         )}
 
-        {v && tab === "overview" && <Overview v={v} />}
+        {v && tab === "overview" && <Overview v={v} pump={pump} now={now} />}
         {SHOW_BETS && v && tab === "bets" && <BetsTab v={v} />}
         {v && tab === "phil" && snap?.phil && !snap.phil.error && <PhilHero p={snap.phil} who="Phil" venue="Polymarket" />}
         {v && tab === "phil" && snap?.phil && (snap.phil.error ? <p className={s.error}>{snap.phil.error}</p> : <PhilTab p={snap.phil} />)}
