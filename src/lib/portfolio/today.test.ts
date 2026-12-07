@@ -76,4 +76,12 @@ describe("etDate", () => {
     expect(got[1].reason).toContain("on Jan 12");
     expect(got[2].amount).toBe(2100);
   });
+
+  it("does not let moves finished on an earlier day hide a new advisor call on the same name", () => {
+    const s = snap({
+      moves: [{ id: "A", kind: "swap", sell: "AIS", buy: "VOO", amount: 700, status: "done", alertedAt: "2026-01-06 10:00" }],
+      advisor: { actions: [{ kind: "sell", symbol: "NVDA", amount: 1983, when: "2026-01-13", reason: "r" }, { kind: "buy", symbol: "VOO", amount: 1983, when: "2026-01-13", reason: "r" }] },
+    } as Partial<PortfolioSnapshot>);
+    expect(todayMoves(s, "2026-01-13").map((m) => [m.kind, m.symbol])).toEqual([["sell", "NVDA"], ["buy", "VOO"]]);
+  });
 });

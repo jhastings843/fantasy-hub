@@ -61,7 +61,10 @@ export function todayMoves(s: PortfolioSnapshot | null, today: string): TodayMov
   if (!s) return [];
   const out: TodayMove[] = monitorMoves(s.moves, today);
   // Once the monitor tracks a name, its row above is the live one; skip the advisor's static row for it.
-  const tracked = new Set((s.moves ?? []).flatMap((m) => [m.sell, m.buy]).filter(Boolean) as string[]);
+  // Only live moves count: one finished on an earlier day must not hide a new call on the same name
+  // (Dec 8 2026: the November plan's done VOO swaps hid the advisor's "Buy VOO $1,983").
+  const live = (s.moves ?? []).filter((m) => m.status !== "done" || m.alertedAt?.slice(0, 10) === today);
+  const tracked = new Set(live.flatMap((m) => [m.sell, m.buy]).filter(Boolean) as string[]);
   (s.advisor?.actions ?? []).forEach((a, i) => {
     if (a.kind !== "sell" && a.kind !== "buy" && a.kind !== "limit") return;
     if (a.symbol && tracked.has(a.symbol)) return;
