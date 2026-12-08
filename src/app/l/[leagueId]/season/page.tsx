@@ -74,7 +74,7 @@ function Review({ saved }: { saved: SavedSeasonReview }) {
               {r.lastMoney.best ? (
                 r.lastMoney.wouldHaveSaved ? (
                   <>
-                    <span className="font-semibold text-hh-ink">{r.lastMoney.best.name}</span> went through that week&apos;s run
+                    <span className="font-semibold text-hh-ink">{r.lastMoney.best.name}</span>{" "}went through that week&apos;s waiver run
                     and <Num>{money(r.lastMoney.best.cost)}</Num> would have beaten every other bid. He added{" "}
                     <Num tone="pos">{signed(r.lastMoney.best.added)}</Num> to our lineup that week, more than the{" "}
                     <Num>{r.lastMoney.short}</Num> we needed. That one claim would have saved the season.
