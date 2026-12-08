@@ -94,7 +94,7 @@ export async function saveWeek(
   }
 }
 
-async function savedWeeks(leagueId: string, season: string, throughWeek: number): Promise<SavedWeek[]> {
+export async function savedWeeks(leagueId: string, season: string, throughWeek: number): Promise<SavedWeek[]> {
   const weeks = Array.from({ length: Math.max(0, throughWeek) }, (_, i) => i + 1);
   const rows = await Promise.all(
     weeks.map((w) => redis.get<SavedWeek>(cardKey(leagueId, season, w)).catch(() => null)),
@@ -125,7 +125,7 @@ type RawMatchup = {
   players_points?: Record<string, number> | null;
 };
 
-async function seasonPoints(leagueId: string, throughWeek: number): Promise<WeekPoints[]> {
+export async function seasonPoints(leagueId: string, throughWeek: number): Promise<WeekPoints[]> {
   const weeks = Array.from({ length: Math.max(0, throughWeek) }, (_, i) => i + 1);
   const rows = await Promise.all(
     weeks.map(async (week): Promise<WeekPoints | null> => {

@@ -1,7 +1,8 @@
 import { configuredSendDay, DAYS, dayInNewYork, runFaabEmail } from "@/lib/guillotine/run";
+import { runSeasonReviewIfDue } from "@/lib/guillotine/season-review-build";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 // GET /api/faab-email - the Tuesday guide, in Jack's inbox.
 //
@@ -17,6 +18,12 @@ export const maxDuration = 60;
 //   ?force=1   ignore the day gate
 //   ?resend=1  send again even though this week already went out
 //   ?league=   name the league rather than finding the guillotine one
+//
+// Every daily run also checks whether our guillotine season is over (team
+// chopped or league finished) and, the first time it is, builds the season
+// review, saves next season's lessons and sends one review email
+// (lib/guillotine/season-review-build.ts). Its outcome rides on the
+// X-Season-Review header.
 
 /** jackhastings00@gmail.com becomes ja***@gmail.com. */
 function maskAddress(value: string | null): string {
@@ -58,7 +65,8 @@ export async function GET(request: Request) {
     return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
-  return runFaabEmail({
+  const review = await runSeasonReviewIfDue({ leagueId: params.get("league") ?? undefined });
+  const res = await runFaabEmail({
     force: params.get("force") === "1",
     dry: params.get("dry") === "1",
     // Deliberately separate from force. Force means "ignore the schedule";
@@ -67,6 +75,9 @@ export async function GET(request: Request) {
     resend: params.get("resend") === "1",
     leagueId: params.get("league") ?? undefined,
   });
+  const summary = { ...review, saved: undefined };
+  res.headers.set("X-Season-Review", JSON.stringify(summary).slice(0, 500));
+  return res;
 }
 
 // POST /api/faab-email - a by-hand resend from Jack's Mac (the same relay and

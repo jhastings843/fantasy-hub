@@ -31,6 +31,8 @@ export interface LearnTransaction {
   adds?: Record<string, number> | null;
   settings?: { waiver_bid?: number } | null;
   metadata?: { notes?: string } | null;
+  /** When Sleeper processed it, epoch ms. */
+  status_updated?: number;
 }
 
 export interface Bid {
@@ -51,6 +53,13 @@ export interface Auction {
   price: number;
   /** Second-highest bid, or null when only the winner bid. */
   runnerUp: number | null;
+  /**
+   * When the winning claim processed, epoch ms. The leg is not a safe guide to
+   * the first week he plays: Sleeper filed the run before week 9 under leg 8
+   * (Gibbs) and the run before week 12 under leg 12 (London), so a replay
+   * dates claims by this instead.
+   */
+  at?: number;
 }
 
 /**
@@ -62,7 +71,7 @@ export function auctionsFrom(byLeg: Record<number, LearnTransaction[]>, budget: 
   const out: Auction[] = [];
   for (const leg of Object.keys(byLeg).map(Number).sort((a, b) => a - b)) {
     const txs = byLeg[leg] ?? [];
-    const byPlayer = new Map<string, { rosterId: number; amount: number; won: boolean }[]>();
+    const byPlayer = new Map<string, { rosterId: number; amount: number; won: boolean; at?: number }[]>();
     for (const tx of txs) {
       if (tx.type !== "waiver") continue;
       const amount = tx.settings?.waiver_bid;
@@ -72,7 +81,7 @@ export function auctionsFrom(byLeg: Record<number, LearnTransaction[]>, budget: 
       if (!won && tx.status !== "failed") continue;
       for (const playerId of Object.keys(tx.adds ?? {})) {
         const list = byPlayer.get(playerId) ?? [];
-        list.push({ rosterId, amount, won });
+        list.push({ rosterId, amount, won, at: tx.status_updated });
         byPlayer.set(playerId, list);
       }
     }
@@ -84,7 +93,7 @@ export function auctionsFrom(byLeg: Record<number, LearnTransaction[]>, budget: 
       // money or roster room, so it was never in the auction.
       const bids = raw
         .filter((b) => b.won || b.amount <= winner.amount)
-        .map((b) => ({ ...b, leftBefore: Math.max(0, budget - (spent[b.rosterId] ?? 0)) }))
+        .map((b) => ({ rosterId: b.rosterId, amount: b.amount, won: b.won, leftBefore: Math.max(0, budget - (spent[b.rosterId] ?? 0)) }))
         .sort((a, b) => b.amount - a.amount || Number(b.won) - Number(a.won));
       const others = bids.filter((b) => !b.won);
       out.push({
@@ -94,6 +103,7 @@ export function auctionsFrom(byLeg: Record<number, LearnTransaction[]>, budget: 
         winner: winner.rosterId,
         price: winner.amount,
         runnerUp: others.length ? others[0].amount : null,
+        ...(winner.at ? { at: winner.at } : {}),
       });
       legSpend[winner.rosterId] = (legSpend[winner.rosterId] ?? 0) + winner.amount;
     }

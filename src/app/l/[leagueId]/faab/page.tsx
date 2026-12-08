@@ -391,10 +391,10 @@ function Unavailable({ report, leagueId }: { report: WeeklyFaabReport; leagueId:
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-hh-ink-2">{report.message}</p>
       <Link
-        href={`/l/${leagueId}`}
+        href={report.state === "eliminated" ? `/l/${leagueId}/season` : `/l/${leagueId}`}
         className="mt-6 inline-flex min-h-11 items-center rounded-[4px] bg-hh-accent px-4 text-sm font-semibold text-[var(--hh-on-accent)] transition-opacity hover:opacity-90"
       >
-        Back to the league
+        {report.state === "eliminated" ? "See the season review" : "Back to the league"}
       </Link>
     </main>
   );

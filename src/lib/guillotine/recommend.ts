@@ -183,6 +183,12 @@ export interface RecommendInput {
    * wanted anybody.
    */
   rivals?: { name: string; faabLeft: number; bars: Record<string, number>; aggression?: number }[];
+  /**
+   * How hard to bid, learned from last season's review (lessons.ts). Applied
+   * before the weekly cap, the ladder and the strict order, so every rule the
+   * card keeps still holds. Absent: the card bids as priced.
+   */
+  bidRule?: (t: { bid: number; walkAway: number }) => number;
 }
 
 const asLineup = (p: PoolPlayer, useRos = false): LineupPlayer => ({
@@ -784,6 +790,14 @@ export function buildBidCard(input: RecommendInput): BidCard {
   // Worst case is one win per chain, since a chain cannot win twice.
   const worstCase = (list: BidChain[]) =>
     list.reduce((sum, chain) => sum + Math.max(0, ...chain.targets.map((t) => t.bid)), 0);
+
+  if (input.bidRule) {
+    for (const chain of chains) {
+      for (const target of chain.targets) {
+        target.bid = Math.max(MIN_BID, Math.min(target.walkAway, input.bidRule(target)));
+      }
+    }
+  }
 
   let maxPossibleSpend = worstCase(chains);
 

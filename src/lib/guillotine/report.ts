@@ -23,6 +23,7 @@ import { availability, injuryFor } from "./availability";
 import { byeAlerts as byeAlertsFor, irMoves, restOfSeasonShare, sundayPoints, weeksOut } from "./injury-timeline";
 import { getInjuryReport } from "@/lib/survivor/intel";
 import { isEliminated, snapshotFrom } from "./roster-diff";
+import { bidRuleFor, readLessons } from "./lessons";
 import { projectRoomClaims, withClaims, type RoomCandidate, type RoomTeam } from "./room-claims";
 import { scoringSkewNotes } from "./scoring";
 import type { LeagueProfile } from "@/lib/league/types";
@@ -556,7 +557,9 @@ export async function buildWeeklyReport(leagueId: string): Promise<WeeklyFaabRep
       };
     });
 
+  const learned = bidRuleFor(await readLessons(), profile.season);
   const card = buildBidCard({
+    bidRule: learned?.rule.bid,
     myPlayers,
     reserveIds: myRoster.reserve ?? [],
     positionCaps: POSITION_CAPS[leagueId],
@@ -594,6 +597,7 @@ export async function buildWeeklyReport(leagueId: string): Promise<WeeklyFaabRep
   const byeAlerts = byeAlertsFor(myPlayers, week, seasonStarters);
 
   const caveats = [...state.caveats];
+  if (learned) caveats.push(learned.note);
   // IR slot housekeeping, by Sleeper's own tags (what Sleeper enforces).
   caveats.push(
     ...irMoves(
