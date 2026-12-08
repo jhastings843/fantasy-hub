@@ -105,7 +105,9 @@ export type ReportState =
   | "ok"
   | "not_guillotine"
   | "pre_draft"
-  | "no_projections";
+  | "no_projections"
+  /** Our own roster was chopped: nothing left to bid for. */
+  | "eliminated";
 
 export interface Wallet {
   rosterId: number;

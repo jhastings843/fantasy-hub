@@ -386,7 +386,9 @@ function Unavailable({ report, leagueId }: { report: WeeklyFaabReport; leagueId:
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
       <p className="hh-label">Weekly FAAB</p>
-      <h1 className="hh-title mt-2">Nothing to advise yet</h1>
+      <h1 className="hh-title mt-2">
+        {report.state === "eliminated" ? "You've been chopped" : "Nothing to advise yet"}
+      </h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-hh-ink-2">{report.message}</p>
       <Link
         href={`/l/${leagueId}`}

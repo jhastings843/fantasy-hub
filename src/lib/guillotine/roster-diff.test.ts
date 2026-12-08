@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aliveFromRosters, choppedSince, snapshotFrom, winningBidsFrom } from "./roster-diff";
+import { aliveFromRosters, choppedSince, isEliminated, snapshotFrom, winningBidsFrom } from "./roster-diff";
 import type { RosterSnapshot } from "./roster-diff";
 import type { SleeperRoster } from "@/lib/sleeper/types";
 
@@ -11,6 +11,14 @@ const roster = (id: number, players: string[], used = 0): SleeperRoster =>
     players,
     settings: { waiver_budget_used: used },
   }) as SleeperRoster;
+
+describe("isEliminated", () => {
+  it("is true for an empty or missing player list, false otherwise", () => {
+    expect(isEliminated(roster(1, []))).toBe(true);
+    expect(isEliminated({ players: null } as SleeperRoster)).toBe(true);
+    expect(isEliminated(roster(2, ["a"]))).toBe(false);
+  });
+});
 
 describe("aliveFromRosters", () => {
   it("treats an emptied roster as eliminated", () => {

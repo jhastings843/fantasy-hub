@@ -22,7 +22,7 @@ import { bestLineup, slotAccepts } from "./lineup";
 import { availability, injuryFor } from "./availability";
 import { byeAlerts as byeAlertsFor, irMoves, restOfSeasonShare, sundayPoints, weeksOut } from "./injury-timeline";
 import { getInjuryReport } from "@/lib/survivor/intel";
-import { snapshotFrom } from "./roster-diff";
+import { isEliminated, snapshotFrom } from "./roster-diff";
 import { projectRoomClaims, withClaims, type RoomCandidate, type RoomTeam } from "./room-claims";
 import { scoringSkewNotes } from "./scoring";
 import type { LeagueProfile } from "@/lib/league/types";
@@ -212,6 +212,17 @@ export async function buildWeeklyReport(leagueId: string): Promise<WeeklyFaabRep
     return fallbackReport(
       "not_guillotine",
       `No roster in ${profile.name} belongs to ${username}.`,
+    );
+  }
+
+  // Chopped: an empty roster has nothing to protect and no reason to bid, so
+  // the Tuesday email skips it like any other no-advice week (run.ts).
+  if (isEliminated(myRoster)) {
+    const alive = rosters.filter((r) => !isEliminated(r)).length;
+    return fallbackReport(
+      "eliminated",
+      `Your team has been chopped from ${profile.name}, so there is nothing left to bid for. ${alive} of ${profile.teams} teams are still alive. The weekly FAAB email stops until next season's league.`,
+      { ...identity(profile), league: { ...identity(profile).league!, teamsAlive: alive }, week },
     );
   }
 

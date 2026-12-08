@@ -27,6 +27,11 @@ export interface RosterSnapshot {
  * the team was chopped. Before the draft every roster is empty, so the caller
  * must not ask this question until the league has drafted.
  */
+/** A guillotine team is out once its roster is empty (the same rule as aliveFromRosters). */
+export function isEliminated(roster: Pick<SleeperRoster, "players">): boolean {
+  return (roster.players?.length ?? 0) === 0;
+}
+
 export function aliveFromRosters(rosters: SleeperRoster[]): {
   alive: number[];
   eliminated: number[];
@@ -34,7 +39,7 @@ export function aliveFromRosters(rosters: SleeperRoster[]): {
   const alive: number[] = [];
   const eliminated: number[] = [];
   for (const roster of rosters) {
-    if ((roster.players?.length ?? 0) > 0) alive.push(roster.roster_id);
+    if (!isEliminated(roster)) alive.push(roster.roster_id);
     else eliminated.push(roster.roster_id);
   }
   return { alive, eliminated };
