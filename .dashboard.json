@@ -2,9 +2,15 @@
   "name": "fantasy-hub",
   "path": "/Users/jackh/Projects/fantasy-hub",
   "github_url": "https://github.com/jhastings843/fantasy-hub",
-  "status": "2026-12-02: First Basket moves to top 2 a day, picked once at 5 PM ET and locked (from Dec 3); bets box with DK button + Mark placed on top of First Basket, Anytime TD, Spreads and Totals.",
+  "status": "2026-12-08: Chopped in week 13 (4th of 16). FAAB email now stops once our team is chopped; a season review builds itself once (page /l/[id]/season + one email) and carries any bidding rule that held up into next season.",
   "status_detail": "Multi-league fantasy football tools. Every tool lives under /l/[leagueId] with leagues auto-discovered from Sleeper and format detected from settings.type (including type 3, which is Sleeper's undocumented guillotine code). Four live leagues: Dah Dynasty League (dynasty, in season), 2026 Half PPR (redraft, drafts Sep 7), Sunday Scaries #2 (redraft, full PPR, in season), and Dah Chopped League (guillotine, 16 teams, $1000 FAAB, still pre-draft). Guillotine leagues get a weekly FAAB advisor at /l/[id]/faab, /api/faab and a Tuesday email. Written playbooks with sources at /strategy. His rankings moved off Substack to the FantasyPros platform on 2026-09-17 and are read from there by week rather than by post, per scoring, so each league finally reads a list in its own scoring. SURVIVOR is a live recommendation engine at /survivor and /api/survivor: no-vig moneylines from ESPN, real public pick percentages from Yahoo, first-place equity scoring and a season-long Hungarian assignment for future value. TWO POOLS now, 500 entries and 30, tracked apart: separate burned teams, separate logged distributions, separate chalk factors, one shared data pull. Switcher on the page, ?pool=<id>|all on the API, one labelled card per pool in the Thursday email. Each pool carries a POSTURE, computed from expected entries alive at week 18, which breaks ties toward safety in a pool that will thin to one entry and toward leverage in one that will split. Week 1 live: 500 pool takes JAX, 30 pool takes LAC. A PULSE now keeps it current: /api/pulse called every fifteen minutes by GitHub Actions, tiered by the Eastern clock (live gameday, hourly, overnight), plus five scheduled emails through one shell and a Sunday 11:45 exception alarm that stays silent when nothing is wrong.",
   "next_steps": [
+    "Next season: check the first guillotine card shows no 'Bids follow last season's review' line (2026 review applied no rule).",
+    "Guillotine learning: gradeOurBids/gradeShadows still date claims by leg (leg + 1); switch them to Auction.at like the season review before next season.",
+    "Sharpen phase 2: add price/edge to Sam/David props, CBB and CFB bets; football issued picks adapter in tierBoard.",
+    "Watch the first sharpen trial push arrive and the /sharpen Keep button work from the phone.",
+    "Check Monday's Rundown: ATTD shows only Sunday's pushed bets (expect ~12 to 17), FB shows the 2 locked picks.",
+    "ATTD edge 5+ rule: re-run scripts/attd-fewer-bets-backtest.mts after 3 more Sundays; small sample (78 bets).",
     "Dec 3 after 5 PM ET: check the FB box shows exactly 2 locked picks, one push each, the 5 PM email lists the same 2, and nothing new gets pushed later",
     "After ~4 weeks of top-2 days: compare the sent-bets record on the FB tab with the backtest (64% a bet); the sample was 74 bets",
     "After the next NFL/CFB game-day shop read: confirm FanDuel buttons appear and the read cost stayed 2 credits with includeLinks",
@@ -20,11 +26,15 @@
     "Confirm League sync (early/late) rows on /status record a time",
     "/models speed: cache slow loaders"
   ],
-  "blockers": [
-    "Dah Chopped drop TIME is still unknown. Jack confirmed the chopped roster goes to WAIVERS (not open free agency), which is what the advisor assumes, but the commissioner has not said when he force-drops it. The email currently goes out Tuesday morning; FAAB_EMAIL_DAY changes that with no deploy once he answers."
-  ],
-  "last_worked": "2026-12-03",
+  "blockers": [],
+  "last_worked": "2026-12-08",
   "notes": [
+    "2026-12-08: Guillotine: eliminated state stops the Tuesday email (7784381). Season review (b4dce1f): timeline vs chop line, graded claims with FantasyCalc rank, card replay under 4 bid rules, hindsight-best 24 claims, money-left check, auto-applied bid rule only if it wins both halves by 10+ pts and 10%. 2026: Kirk Cousins at $2 in the week 13 run would have saved us; no rule applied.",
+    "2026-12-07: Today portfolio rows: finished November monitor moves no longer hide new advisor calls on the same stock (da4927e).",
+    "2026-12-06 late: Money Overview gets a Pump Desk card (paper memecoin desk, Script vs Grok Bot P&L + Open dashboard link). Pump Desk on Railway POSTs /api/money/pump every 5 min with its own PUMP_INGEST_SECRET (3040a91, deployed; insecure-defaults audit: no candidates).",
+    "2026-12-06: Sharpen live: daily better-version check for every learner slice, trial switch + push, /sharpen keep/switch back, Rundown lines. ATTD rule moved into the store. Phase 2 (CBB/CFB/Sam props prices, football picks) next.",
+    "2026-12-06: Sam CBB nightly false alert fixed (skip his page while still on yesterday's slate, deff9bc). Harris Dec 6 alert was his sheet naming SE Louisiana for SEMO.",
+    "2026-12-06: Rundown grades live sections on sent bets (FB locked picks, ATTD new ledger staked:v1:sent:{section} written at push; 1cd0304). ATTD stakes only edge 5+ from Dec 6 (backtest scripts/attd-fewer-bets-backtest.mts; e41d6ef).",
     "2026-12-03: Removed the Mark placed button everywhere (Today, bets boxes); book buttons stay.",
     "2026-12-02 (eve): Jack got 10 FB pushes for 6 live bets: 3 dropped when DK shortened the price (Reaves, George, Booker), Ingram swapped for Strus. Backtest scripts/fb-fewer-bets-backtest.mts (308 games, 1u flat, in-sample): one per game 5.0/day +75.9u; top 2 a day by our chance 1.9/day +47.0u, 64% a bet, + in both halves. Jack chose top 2 a day, one send at 5 PM ET (or 1h before an earlier first tip), locked: lib/props/fb-daily.ts + fb-lock.ts (Redis staked:v1:fb-sent:{date}), FB_DAILY_FROM 2026-12-03. Sent bets graded on their own on the FB tab. FB game rows now show the staked bet (were hardcoded 'tracked · no stake'). BetsBox on FB, ATTD, Spreads, Totals.",
     "2026-12-02: Today one-tap betting: DraftKings slip links from ESPN's scoreboard (spreads/totals open with the bet on the slip, props open the DK game page, 'now -4' when DK moved off our number), FanDuel links from the shop read (includeLinks, unverified until the next football game-day read), Mark placed tick (Redis today:v1:placed:*, unlock cookie, placed sink below). 49fcbd0, deployed.",
@@ -369,7 +379,9 @@
     "2026-11-09: Money tabs show 'Checked X ago, found Y, next check Z' per desk; Today has a live Research desks feed. trade-bot tradebot/activity.py posts lines to /api/money/activity (Day Trader, Trends, Stock books, Options, Phil); Gus and Weather use their snapshot times.",
     "2026-11-12: David Sasser CBB tracked beside ours (board, pop-up, Results, 9 learner slices, Learning row); Sam CBB still coming soon.",
     "2026-11-25: Sam CBB tracked like David (reader, pulse job, 10 slices, board/results); first live run 41 games verified.",
-    "2026-11-25: lineup email/page/Today now keep the rostered swap (\"If you skip the add: ...\") when a free-agent pickup takes a slot that was itself changing (Chopped W12 hid Hall over Pollard). Uncommitted."
+    "2026-11-25: lineup email/page/Today now keep the rostered swap (\"If you skip the add: ...\") when a free-agent pickup takes a slot that was itself changing (Chopped W12 hid Hall over Pollard). Uncommitted.",
+    "2026-12-04: Day Trader tab: new Alpaca bot panel (BotPanel.tsx, snapshot field daytradeBot from trade-bot).",
+    "2026-12-05: Money page: Phil Polymarket links fixed (/market/), new Popular board panel on Phil and Gus tabs (takes from trade-bot popular_takes.py, weekly)."
   ],
   "tags": [
     "personal",
