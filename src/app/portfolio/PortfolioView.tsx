@@ -65,7 +65,41 @@ function Fold({ head, open = true, children }: { head: ReactNode; open?: boolean
 
 const safeUrl = (u: string | undefined) => (u && /^https?:\/\//i.test(u) ? u : undefined);
 
-export function PortfolioView({ s }: { s: PortfolioSnapshot }) {
+/** The pre-market job's last done line from the money feed. */
+export type LastCheck = { at: string; text: string };
+
+/** "Pre-market check: nothing big, no alert" -> "nothing big, no alert". */
+const checkResult = (text: string) => text.replace(/^(monday )?pre-market( check)?:\s*/i, "");
+
+/**
+ * When each part of the page last changed. Four different clocks: prices (8:30 pm refresh),
+ * holdings (the last Fidelity file), the review (the evening advice run) and the pre-market check
+ * (8:45 am, only checks numbers, writes no advice).
+ */
+function Clocks({ s, premarket }: { s: PortfolioSnapshot; premarket: LastCheck | null }) {
+  const rows = [
+    s.priceDate && { k: "Closing prices as of", v: shortDate(s.priceDate) },
+    s.holdingsFrom && { k: "Holdings from Fidelity file", v: shortDate(s.holdingsFrom) },
+    s.reviewedAt && { k: "Last review", v: etTime(s.reviewedAt) },
+    premarket && { k: "Pre-market check", v: etTime(premarket.at), note: checkResult(premarket.text) },
+    { k: "Page updated", v: etTime(s.asOf) },
+  ].filter(Boolean) as { k: string; v: string; note?: string }[];
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[13px] sm:text-right">
+      {rows.map((r) => (
+        <div key={r.k} className="contents">
+          <dt className="text-hh-muted sm:text-right">{r.k}</dt>
+          <dd className="text-hh-ink">
+            {r.v}
+            {r.note && <span className="block text-hh-muted">{r.note}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function PortfolioView({ s, premarket = null }: { s: PortfolioSnapshot; premarket?: LastCheck | null }) {
   const t = s.totals;
   const notes = staleNotes(s);
   const hist = indexHistory(s.history);
@@ -78,10 +112,7 @@ export function PortfolioView({ s }: { s: PortfolioSnapshot }) {
         aside={
           <span className="flex flex-col gap-2 sm:items-end">
             <PortfolioRefresh asOf={s.asOf} />
-            <span className="flex flex-col gap-0.5 sm:items-end">
-              <span>As of {etTime(s.asOf)}</span>
-              {s.priceDate && <span>Closing prices from {shortDate(s.priceDate)}</span>}
-            </span>
+            <Clocks s={s} premarket={premarket} />
           </span>
         }
       />

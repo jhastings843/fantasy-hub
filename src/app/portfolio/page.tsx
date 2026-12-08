@@ -7,7 +7,8 @@ import { canSeePortfolio } from "@/lib/portfolio/lock";
 import { getPortfolio } from "@/lib/portfolio/store";
 import { isPortfolioSnapshot, type PortfolioSnapshot } from "@/lib/portfolio/types";
 import { Empty, PageHead } from "@/components/hh/ui";
-import { PortfolioView } from "./PortfolioView";
+import { PortfolioView, type LastCheck } from "./PortfolioView";
+import { recentLines } from "@/lib/money/activity";
 import { MoneyChips } from "../money/MoneyView";
 
 // Jack's real balances. Every other Hobby Hub read is public, so this page
@@ -66,11 +67,22 @@ export default async function PortfolioPage() {
     console.error("portfolio: could not read the snapshot", e instanceof Error ? e.message : e);
     failed = true;
   }
+  // The Mac's pre-market job posts a done line to the money feed ("Pre-market check: nothing big, no alert").
+  // It never re-posts the snapshot, so the feed is where its time lives.
+  let premarket: LastCheck | null = null;
+  if (snap) {
+    try {
+      const line = (await recentLines(400)).find((l) => l.desk === "portfolio" && l.done && /pre-market/i.test(l.text));
+      if (line) premarket = { at: line.at, text: line.text };
+    } catch {
+      /* the header just leaves the line out */
+    }
+  }
   return (
     <main className="hh-page-in mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-16 pt-8 sm:px-6 lg:px-8">
       <MoneyChips tab="portfolio" />
       {snap ? (
-        <PortfolioView s={snap} />
+        <PortfolioView s={snap} premarket={premarket} />
       ) : (
         <>
           <PageHead title="Portfolio" />

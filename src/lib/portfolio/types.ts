@@ -250,6 +250,8 @@ export interface PortfolioSnapshot {
   priceDate?: string;
   holdingsFrom?: string;
   holdingsFile?: string;
+  /** When tonight's advice (the review) was written: advice.json's save time, ISO. Set by post.py. */
+  reviewedAt?: string;
   totals: Totals;
   accounts?: Account[];
   holdings: Holding[];
@@ -293,7 +295,7 @@ export function isPortfolioSnapshot(x: unknown): x is PortfolioSnapshot {
   for (const k of ["sleeve", "employer", "market", "advisor", "trackRecord", "estimateCheck", "planVsHold"]) if (!optObj(x[k])) return false;
   if (Array.isArray(x.history) && !x.history.every((p) => isObj(p) && typeof p.date === "string" && isNum(p.total))) return false;
   if (Array.isArray(x.moves) && !x.moves.every((m) => isObj(m) && typeof m.id === "string")) return false;
-  if (!optStr(x.movesAt)) return false;
+  if (!optStr(x.movesAt) || !optStr(x.reviewedAt)) return false;
   if (isObj(x.planVsHold)) {
     const s = x.planVsHold.series;
     if (!optArray(s)) return false;
