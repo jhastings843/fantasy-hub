@@ -44,3 +44,13 @@ describe("satellite desk", () => {
     expect(renderToStaticMarkup(createElement(SatelliteTab, { d: { ...bare, events: [] } }))).toContain("No markets priced");
   });
 });
+
+describe("settled bet label", () => {
+  it("says Sold early for bets closed before settlement, whatever the sign", async () => {
+    const { outcome } = await import("@/app/money/SatelliteTab");
+    expect(outcome({ status: "closed", pnl: 41.15 })).toBe("Sold early +$41.15");
+    expect(outcome({ status: "closed", pnl: -17.42 })).toMatch(/^Sold early -\$17\.42$/);
+    expect(outcome({ status: "won", pnl: 5 })).toMatch(/^Won /);
+    expect(outcome({ status: "lost", pnl: -5 })).toMatch(/^Lost /);
+  });
+});

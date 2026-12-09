@@ -14,6 +14,9 @@ const usd = (n: number, signed = false) =>
   `${signed && n > 0 ? "+" : n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: Math.abs(n) < 100 ? 2 : 0, maximumFractionDigits: Math.abs(n) < 100 ? 2 : 0 })}`;
 const whole = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 const tone = (n: number) => (n > 0 ? s.pos : n < 0 ? s.neg : "");
+/** Settled bet label: "closed" bets were sold early, so the word follows the money, not the market's result. */
+export const outcome = (b: Pick<SatelliteBet, "status" | "pnl">) =>
+  `${b.status === "won" ? "Won" : b.status === "lost" ? "Lost" : "Sold early"} ${usd(b.pnl ?? 0, true)}`;
 const cents = (p: number) => `${Math.round(p * 100)}¢`;
 const chance = (p: number) => `${Math.round(p * 100)}%`;
 const pctChange = (x: number) => `${x > 0 ? "+" : x < 0 ? "-" : ""}${Math.abs(x * 100).toFixed(1)}%`;
@@ -182,7 +185,7 @@ function MarketCard({ e, d }: { e: SatelliteEvent; d: Satellite }) {
                 <tr key={b.id}>
                   <td><a className={m.satLink} href={b.url} target="_blank" rel="noreferrer">{`${b.side === "yes" ? "Yes" : "No"} on ${b.label}`}</a><span className={m.satWhy}>{`${b.contracts.toLocaleString("en-US")} at ${cents(b.price)}`}</span></td>
                   <td className={s.num}>{usd(b.cost + b.fee)}</td>
-                  <td className={s.num}>{b.status === "open" ? (now != null ? usd(now) : "·") : <span className={tone(b.pnl ?? 0)}>{`${b.status === "won" ? "Won" : "Lost"} ${usd(b.pnl ?? 0, true)}`}</span>}</td>
+                  <td className={s.num}>{b.status === "open" ? (now != null ? usd(now) : "·") : <span className={tone(b.pnl ?? 0)}>{outcome(b)}</span>}</td>
                   <td className={s.num}>{chance(b.p)}</td>
                 </tr>
               );
@@ -235,7 +238,7 @@ function Settled({ d }: { d: Satellite }) {
         <span className={m.foldMeta}>{`${d.wins}-${d.settled - d.wins}, ${usd(d.realizedPnl, true)}`}</span>
       </summary>
       <ul className={m.satFacts}>
-        {done.map((b) => <li key={b.id}><span className={tone(b.pnl ?? 0)}>{`${b.status === "won" ? "Won" : "Lost"} ${usd(b.pnl ?? 0, true)}`}</span>{`: ${b.side === "yes" ? "Yes" : "No"} on ${b.label} (${tidy(b.title)})`}</li>)}
+        {done.map((b) => <li key={b.id}><span className={tone(b.pnl ?? 0)}>{outcome(b)}</span>{`: ${b.side === "yes" ? "Yes" : "No"} on ${b.label} (${tidy(b.title)})`}</li>)}
       </ul>
     </details>
   );
