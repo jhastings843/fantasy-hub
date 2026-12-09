@@ -1018,6 +1018,7 @@ export function AtsResearch({ r, panel }: { r: PicksReport; panel?: React.ReactN
       )}
       {panel}
       {r.priceShadow && <PriceShadowPanel x={r.priceShadow} name={name} r={r} />}
+      {r.timingShadow && r.timingShadow.lanes.some((l) => l.n > 0) && <TimingShadowPanel x={r.timingShadow} />}
       <details className={s.details}>
         <summary>{`Game log: all ${r.graded.length} graded games`}</summary>
         <div className={s.tw}>
@@ -1354,6 +1355,52 @@ function PriceShadowPanel({ x, name, r }: { x: NonNullable<PicksReport["priceSha
           </table>
         </div>
       )}
+    </details>
+  );
+}
+
+/** Tracked only: Sam's side at the first read vs on game day, at the DraftKings line on file (timing-shadow.ts). */
+function TimingShadowPanel({ x }: { x: NonNullable<PicksReport["timingShadow"]> }) {
+  const tone = (v: number) => (v > 0 ? s.pos : v < 0 ? s.neg : undefined);
+  const pts = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`;
+  const first = x.lanes.find((l) => l.id === "sam-first");
+  const day = x.lanes.find((l) => l.id === "sam-gameday");
+  return (
+    <details className={s.details}>
+      <summary>{`Bet early or on game day: Sam's side beats the close by ${first ? pts(first.clv) : "·"} at the first read, ${day ? pts(day.clv) : "·"} on game day`}</summary>
+      <div className={s.detailsBody}>
+        <p className={s.p}>
+          {`Tracked only. Each lane bets Sam's side at 1u, at the DraftKings line and price on file at that read, and is measured against the close. A positive number means the line moved our way after the bet. Break-even at -110 needs about 52.4% wins; this edge alone is thin. Weeks ${x.weeks.join(", ") || "none yet"}.`}
+        </p>
+      </div>
+      <div className={s.tw}>
+        <table className={s.table}>
+          <thead>
+            <tr>
+              <th>Lane</th>
+              <th>Vs close</th>
+              <th>Record</th>
+              <th>Units</th>
+            </tr>
+          </thead>
+          <tbody>
+            {x.lanes.map((l) => (
+              <tr key={l.id}>
+                <td>
+                  {l.label}
+                  <div className={s.thin}>{`${l.n} games${l.hoursBefore !== null ? ` · median ${l.hoursBefore}h before kickoff` : ""}`}</div>
+                </td>
+                <td className={`${s.num} ${s.nw} ${tone(l.clv) ?? ""}`}>
+                  {pts(l.clv)}
+                  {l.clvT !== null && <div className={s.thin}>{`t ${l.clvT.toFixed(1)}`}</div>}
+                </td>
+                <td className={`${s.num} ${s.nw}`}>{n(l.record) ? `${rec(l.record)} · ${pct(l.record)}` : "·"}</td>
+                <td className={`${s.num} ${s.nw} ${tone(l.record.actual) ?? ""}`}>{n(l.record) ? units(l.record.actual) : "·"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </details>
   );
 }

@@ -481,8 +481,7 @@ export interface WeatherBet {
   edge: number;
   mu: number;
   sigma: number;
-  /** "closed" = sold before the market settled (site-watch book.close_check). */
-  status: "open" | "won" | "lost" | "closed";
+  status: "open" | "won" | "lost";
   settled?: string;
   pnl?: number;
   /** The live slices that earned this bet its stake (added 2026-10-28). */
@@ -650,7 +649,8 @@ export interface SatelliteBet {
   edge: number;
   why: string;
   url: string;
-  status: "open" | "won" | "lost";
+  /** "closed" = sold before the market settled (site-watch book.close_check). */
+  status: "open" | "won" | "lost" | "closed";
   settled?: string;
   payout?: number;
   pnl?: number;

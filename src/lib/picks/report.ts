@@ -40,6 +40,7 @@ import { matchSplits } from "./splits";
 import { boardWeek, carryStarted, gradeFinished, reviewedThisWeek, rowsFromForecasts } from "./finished";
 import { loadRuleFreeze, refreezeRule, saveRuleFreeze } from "./rule-freeze";
 import { priceShadow } from "./price-shadow";
+import { timingShadow } from "./timing-shadow";
 import { loadChosen, noteChosen, noteTotalsChosen } from "./chosen-store";
 import { applyForward, totalsForward, tryoutHold } from "./forward";
 import { redisStore } from "./learning/store";
@@ -456,6 +457,7 @@ export async function buildPicksCore(league: League): Promise<PicksCore> {
     closes: [...closes],
     policyId: frozen?.policyId ?? policy.id,
     priceShadow: shadow,
+    timingShadow: timingShadow(snaps, closes, finals),
     ruleSet: frozen ? { at: frozen.reviewAt, throughWeek: frozen.throughWeek } : null,
   };
 }

@@ -20,6 +20,7 @@ import { type IssuedRecord, type IssuedWeek, confirmed, gradeIssued, issuedClv }
 import { type UnitReport, unitReport } from "./units";
 import { firstSends } from "./update";
 import { heldUntil } from "./hold";
+import type { TimingShadow } from "./timing-shadow";
 import type { PriceShadow } from "./price-shadow";
 import { kelly, shrunk, sizeAt, wantStakes } from "./staking";
 import { type CandidateInfo, type DecisionRecord, type SizingCandidate, recentKeys } from "./learning/replay";
@@ -95,6 +96,8 @@ export interface PicksCore {
   policyId: string;
   /** Tracked only: every tier pick at -115 or better, bet or not (price-shadow.ts). */
   priceShadow?: PriceShadow;
+  /** Tracked only: Sam's side at the first read vs on game day (timing-shadow.ts). */
+  timingShadow?: TimingShadow;
   /** When this week's rule was frozen (the Tuesday review), or null while it is provisional. */
   ruleSet?: { at: string; throughWeek: number | null } | null;
 }
