@@ -509,7 +509,7 @@ export default async function TodayPage() {
           <Section
             id="t-next"
             label="Next up"
-            aside={<Num>{`${next.reduce((a, x) => a + (x.kind === "issued" ? (x.stake ?? 0) : 0), 0)}u issued, not started`}</Num>}
+            aside={<Num>{`${nextRest.reduce((a, x) => a + (x.kind === "issued" ? (x.stake ?? 0) : 0), 0)}u issued, not started`}</Num>}
           >
             {nextRest.length ? nextRest.map((x) => <BetRow key={x.key} x={x} />) : <Empty>{spot ? "That's the only bet waiting." : "No issued bets are waiting to start."}</Empty>}
             {next.some((x) => x.note === READY_NOTE) && <p className="mt-3 text-xs leading-relaxed text-hh-muted">{`"Not sent" bets: ${READY_NOTE.replace("Not sent yet: it", "each")}`}</p>}
