@@ -34,9 +34,9 @@ mkdirSync(RAW, { recursive: true });
 /* Blend weights (documented in the JSON notes). */
 const W_MARKET = 0.8; // first-round win chance: market share
 const W_ML = 0.5; // inside the market: moneyline no-vig share (rest: spread-implied)
-const W_RATING_MODEL = 0.65; // ratings: our model share (rest: calibrated to title futures)
+const W_RATING_MODEL = 0.0; // ratings: our model share (rest: calibrated to title futures). Was 0.65; set to 0 on 2026-12-16 (Jack): futures price Wake Forest losing its head coach (Dickert to Michigan), our model cannot see it.
 const FUT_STEP = 4; // points per unit of ln(futures / engine) in the calibration loop
-const RATING_CAP = 6; // max points the futures can move a rating
+const RATING_CAP = 15; // max points the futures can move a rating (was 6, which held Wake near our model)
 
 const sources: SourceNote[] = [];
 const notes: string[] = [];

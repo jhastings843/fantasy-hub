@@ -48,12 +48,12 @@ export const TAILGATE_POOL = {
 /** Every assumption behind the tailgate numbers, in plain words. */
 export const TAILGATE_ASSUMPTIONS = [
   "Pot is an estimate: 8 people at $25 plus Ryan's $40 for two = $240 with Devin, $215 without. A second entry from you adds $15. Change it above if Zach posts the real number.",
-  "Other entries are hidden until lock, so each is drawn from ESPN's national pick shares (873k brackets). Friends may lean more on Georgia than the nation; this is an estimate.",
+  "Other entries are hidden until lock, so each is drawn from ESPN's national pick shares (about 890k brackets). Friends may lean more on Georgia than the nation; this is an estimate.",
   "Your current bracket: we can only see Georgia as champion, so we assume the rest is our most likely bracket with Georgia winning it.",
   "A tie for 2nd splits the $50 (the post doesn't say).",
   "If every entry ties, there is no runner-up and the whole pot is split.",
   "The JLCS bracket is the one the page recommends at its default settings (300 entries, ranked by best-4 points).",
-  "Win chances are the same blend as JLCS: 65% our CFB model, 35% market futures.",
+  "Win chances are the same as JLCS: first round 80% posted lines and 20% our model, later rounds title futures (betting market) for later rounds. Our own model is left out of later rounds since Dec 16: it cannot see Wake Forest losing its head coach.",
 ];
 
 /** Jack's current bracket: Georgia champion, otherwise our most likely picks. */

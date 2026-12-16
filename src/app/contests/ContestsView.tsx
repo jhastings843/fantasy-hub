@@ -30,7 +30,7 @@ const TABS: { id: TabId; label: string; blurb: string }[] = [
 
 /* ---------------------------------------------------------------- format */
 
-const pct = (x: number) => {
+export const pct = (x: number) => {
   if (x >= 0.995) return ">99%";
   if (x > 0 && x < 0.001) return "<0.1%";
   if (x < 0.1) return `${(x * 100).toFixed(1)}%`;
@@ -173,13 +173,28 @@ function layout(config: ContestConfig): { places: Place[]; rows: number; cols: n
 
 /* ---------------------------------------------------------------- pieces */
 
-interface Teams {
+export interface Teams {
   seed: Map<string, number>;
   name: Map<string, string>;
   logo: (id: string) => ReactNode;
 }
 
-function TeamTag({ id, abbr, t, strong }: { id: string; abbr: string; t: Teams; strong?: boolean }) {
+/** One pick in a bracket view: shared by the JLCS optimizer and the cash pools. */
+export type GridRow = Pick<ChoiceRow, "slot" | "round" | "roundName" | "teamId" | "teamAbbr" | "oppId" | "oppAbbr" | "h2h" | "model" | "pub" | "pubKnown" | "offChalk">;
+type Marks = { slots: Set<string>; label: string };
+
+export function useTeams(data: ContestData): Teams {
+  return useMemo(() => {
+    const real = data.teams.every((x) => /^\d+$/.test(x.id));
+    return {
+      seed: new Map(data.teams.map((x) => [x.id, x.seed])),
+      name: new Map(data.teams.map((x) => [x.id, x.name])),
+      logo: (id: string) => (real ? <TeamLogo league="cfb" espnId={id} size={18} /> : null),
+    };
+  }, [data]);
+}
+
+export function TeamTag({ id, abbr, t, strong }: { id: string; abbr: string; t: Teams; strong?: boolean }) {
   return (
     <span className={`${c.tag} ${strong ? c.tagStrong : ""}`}>
       <span className={c.seed}>{t.seed.get(id)}</span>
@@ -189,12 +204,12 @@ function TeamTag({ id, abbr, t, strong }: { id: string; abbr: string; t: Teams; 
   );
 }
 
-function BracketGrid({ choice, config, data, t }: { choice: BracketChoice; config: ContestConfig; data: ContestData; t: Teams }) {
+export function BracketGrid({ choice, config, data, t, marks, label = "Recommended bracket" }: { choice: { rows: GridRow[] }; config: ContestConfig; data: ContestData; t: Teams; marks?: Marks; label?: string }) {
   const L = useMemo(() => layout(config), [config]);
   const rowBySlot = new Map(choice.rows.map((r) => [r.slot, r]));
   const gameInfo = new Map(data.games.map((g) => [g.slot, g]));
   return (
-    <div className={c.bracket} style={{ gridTemplateColumns: `repeat(${L.cols}, minmax(0, 1fr))`, gridTemplateRows: `auto repeat(${L.rows}, minmax(34px, auto))` }} role="list" aria-label="Recommended bracket">
+    <div className={c.bracket} style={{ gridTemplateColumns: `repeat(${L.cols}, minmax(0, 1fr))`, gridTemplateRows: `auto repeat(${L.rows}, minmax(34px, auto))` }} role="list" aria-label={label}>
       {config.bracket.rounds.map((name, i) => (
         <div key={name} className={c.colHead} style={{ gridColumn: i + 1, gridRow: 1 }}>
           {name}
@@ -223,7 +238,7 @@ function BracketGrid({ choice, config, data, t }: { choice: BracketChoice; confi
             </div>
             <div className={c.gameMeta}>
               {shortLabel(g?.label, p.round, final)}
-              {r.offChalk && <span className={c.offTag}>off chalk</span>}
+              {marks?.slots.has(p.slot) ? <span className={c.offTag}>{marks.label}</span> : r.offChalk && <span className={c.offTag}>off chalk</span>}
             </div>
           </div>
         );
@@ -232,7 +247,7 @@ function BracketGrid({ choice, config, data, t }: { choice: BracketChoice; confi
   );
 }
 
-function RoundList({ choice, config, t }: { choice: BracketChoice; config: ContestConfig; t: Teams }) {
+export function RoundList({ choice, config, t, marks }: { choice: { rows: GridRow[] }; config: ContestConfig; t: Teams; marks?: Marks }) {
   return (
     <div className="flex flex-col gap-5">
       {config.bracket.rounds.map((name, ri) => {
@@ -248,7 +263,7 @@ function RoundList({ choice, config, t }: { choice: BracketChoice; config: Conte
                     <TeamTag id={r.teamId} abbr={r.teamAbbr} t={t} strong />
                     <span className="text-[13px] text-hh-muted">over</span>
                     <TeamTag id={r.oppId} abbr={r.oppAbbr} t={t} />
-                    {r.offChalk && <Chip tone="gold">Off chalk</Chip>}
+                    {marks?.slots.has(r.slot) ? <Chip tone="gold">{marks.label}</Chip> : r.offChalk && <Chip tone="gold">Off chalk</Chip>}
                   </div>
                   <div className={c.listNums}>
                     <span>
@@ -270,7 +285,7 @@ function RoundList({ choice, config, t }: { choice: BracketChoice; config: Conte
   );
 }
 
-function offChalkWhy(r: ChoiceRow, champId: string): string {
+export function offChalkWhy(r: ChoiceRow, champId: string): string {
   const base = `We give ${r.teamAbbr} ${pct(r.model)} to win this game (${pct(r.h2h)} head to head with ${r.oppAbbr}); ${pct(r.pub)} of brackets pick it${r.pubKnown ? "" : " (our estimate)"}.`;
   if (!r.upset) return `${base} The lower seed is our favorite here.`;
   if (r.teamId === champId) return `${base} It is the champion pick's path, and the public is light on it.`;
@@ -279,9 +294,22 @@ function offChalkWhy(r: ChoiceRow, champId: string): string {
 }
 
 function Champion({ choice, result, t }: { choice: BracketChoice; result: ResultView; t: Teams }) {
-  const ch = choice.champion;
   const topPub = [...result.odds].sort((a, b) => b.pub[b.pub.length - 1] - a.pub[a.pub.length - 1])[0];
-  const topShare = topPub ? topPub.pub[topPub.pub.length - 1] : 0;
+  const top = topPub ? { id: topPub.id, abbr: topPub.abbr, share: topPub.pub[topPub.pub.length - 1] } : null;
+  return <ChampionCard ch={choice.champion} top={top} t={t} />;
+}
+
+export function ChampionCard({
+  ch,
+  top,
+  t,
+}: {
+  ch: { id: string; name: string; abbr: string; seed: number; model: number; pub: number; pubKnown?: boolean };
+  top: { id: string; abbr: string; share: number } | null;
+  t: Teams;
+}) {
+  const topPub = top;
+  const topShare = top ? top.share : 0;
   const ratio = times(ch.model, ch.pub);
   const verdict =
     topPub && topPub.id !== ch.id
@@ -306,7 +334,7 @@ function Champion({ choice, result, t }: { choice: BracketChoice; result: Result
           <b>{pct(ch.model)}</b>
         </div>
         <div className={c.vsRow}>
-          <span>Public share{ch.pubKnown ? "" : " (est)"}</span>
+          <span>Public share{ch.pubKnown === false ? " (est)" : ""}</span>
           <span className={c.vsTrack}>
             <span className={`${c.vsFill} ${c.vsPub}`} style={{ width: bar(ch.pub) }} />
           </span>
@@ -386,14 +414,7 @@ export default function ContestsView({ config, data, aside }: { config: ContestC
   const run = useContest(config, data, fieldSize, objective);
   const r = run.result;
 
-  const t: Teams = useMemo(() => {
-    const real = data.teams.every((x) => /^\d+$/.test(x.id));
-    return {
-      seed: new Map(data.teams.map((x) => [x.id, x.seed])),
-      name: new Map(data.teams.map((x) => [x.id, x.name])),
-      logo: (id: string) => (real ? <TeamLogo league="cfb" espnId={id} size={18} /> : null),
-    };
-  }, [data]);
+  const t = useTeams(data);
 
   const setSize = (txt: string) => {
     setSizeText(txt);
@@ -407,7 +428,7 @@ export default function ContestsView({ config, data, aside }: { config: ContestC
   return (
     <div className={c.layout}>
       <div className="flex min-w-0 flex-col gap-10">
-        <Section label="Your CFP bracket" aside={r ? <span>{`${r.sims.T.toLocaleString("en-US")} sims, ${r.fieldSize.toLocaleString("en-US")} entries`}</span> : undefined}>
+        <Section label="JLCS Event #1 bracket" aside={r ? <span>{`${r.sims.T.toLocaleString("en-US")} sims, ${r.fieldSize.toLocaleString("en-US")} entries`}</span> : undefined}>
           <div className={c.controls}>
             <div className={c.ctl}>
               <span className={c.ctlLabel}>Rank by</span>

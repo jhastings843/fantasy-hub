@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-16T15:36:33.058Z",
+ "fetchedAt": "2026-12-16T19:36:41.495Z",
  "periods": [
   {
    "abbrev": "CFP Bracket Challenge",
@@ -356,9 +356,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 63937,
+         "count": 65129,
          "outcomeId": "8fe5b281-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.0731817588711579,
+         "percentage": 0.07308134674618626,
          "scoringFormatId": 5
         }
        ],
@@ -439,9 +439,9 @@
        "additionalInfo": "10-3",
        "choiceCounters": [
         {
-         "count": 809737,
+         "count": 826056,
          "outcomeId": "8fe5b282-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.9268182411288421,
+         "percentage": 0.9269186532538137,
          "scoringFormatId": 5
         }
        ],
@@ -737,9 +737,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 238541,
+         "count": 243375,
          "outcomeId": "8fe78741-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.2730320462781312,
+         "percentage": 0.273091445659431,
          "scoringFormatId": 5
         }
        ],
@@ -820,9 +820,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 635133,
+         "count": 647810,
          "outcomeId": "8fe78742-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.7269679537218688,
+         "percentage": 0.726908554340569,
          "scoringFormatId": 5
         }
        ],
@@ -1244,9 +1244,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 574192,
+         "count": 585676,
          "outcomeId": "8fe6c3f1-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.6572153915533712,
+         "percentage": 0.6571879015019328,
          "scoringFormatId": 5
         }
        ],
@@ -1327,9 +1327,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 299482,
+         "count": 305509,
          "outcomeId": "8fe6c3f2-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.34278460844662884,
+         "percentage": 0.34281209849806715,
          "scoringFormatId": 5
         }
        ],
@@ -1499,9 +1499,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 245768,
+         "count": 247694,
          "outcomeId": "8fe84a91-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.28130207856423406,
+         "percentage": 0.27793593068152617,
          "scoringFormatId": 5
         }
        ],
@@ -1582,9 +1582,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 627912,
+         "count": 643497,
          "outcomeId": "8fe84a92-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.7186979214357659,
+         "percentage": 0.7220640693184738,
          "scoringFormatId": 5
         }
        ],
@@ -2443,9 +2443,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 54216,
+         "count": 55244,
          "outcomeId": "8fe934f1-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.06205518305454895,
+         "percentage": 0.061989373699063606,
          "scoringFormatId": 5
         }
        ],
@@ -2522,9 +2522,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 19267,
+         "count": 19603,
          "outcomeId": "8fe934f2-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.022052848087501745,
+         "percentage": 0.02199655514848208,
          "scoringFormatId": 5
         }
        ],
@@ -2601,9 +2601,9 @@
        "additionalInfo": "12-1",
        "choiceCounters": [
         {
-         "count": 800191,
+         "count": 816338,
          "outcomeId": "8fe934f3-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.9158919688579493,
+         "percentage": 0.9160140711524544,
          "scoringFormatId": 5
         }
        ],
@@ -2772,9 +2772,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 57409,
+         "count": 58385,
          "outcomeId": "8fe98311-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.06570941305741232,
+         "percentage": 0.06551345334501807,
          "scoringFormatId": 5
         }
        ],
@@ -2851,9 +2851,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 183488,
+         "count": 186882,
          "outcomeId": "8fe98312-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.21001739767420566,
+         "percentage": 0.20969915539990866,
          "scoringFormatId": 5
         }
        ],
@@ -2930,9 +2930,9 @@
        "additionalInfo": "11-1",
        "choiceCounters": [
         {
-         "count": 632783,
+         "count": 645924,
          "outcomeId": "8fe98313-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.724273189268382,
+         "percentage": 0.7247873912550733,
          "scoringFormatId": 5
         }
        ],
@@ -3105,9 +3105,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 84984,
+         "count": 85378,
          "outcomeId": "8fe9aa21-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.0972719801665152,
+         "percentage": 0.09580277944534524,
          "scoringFormatId": 5
         }
        ],
@@ -3184,9 +3184,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 278825,
+         "count": 285500,
          "outcomeId": "8fe9aa22-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.31914077791029605,
+         "percentage": 0.3203599701521009,
          "scoringFormatId": 5
         }
        ],
@@ -3263,9 +3263,9 @@
        "additionalInfo": "13-0",
        "choiceCounters": [
         {
-         "count": 509865,
+         "count": 520307,
          "outcomeId": "8fe9aa23-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.5835872419231888,
+         "percentage": 0.5838372504025539,
          "scoringFormatId": 5
         }
        ],
@@ -3442,9 +3442,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 13438,
+         "count": 13758,
          "outcomeId": "8fe8e6d1-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.015381023127619685,
+         "percentage": 0.01543787204676919,
          "scoringFormatId": 5
         }
        ],
@@ -3521,9 +3521,9 @@
        "additionalInfo": "10-3",
        "choiceCounters": [
         {
-         "count": 457862,
+         "count": 468693,
          "outcomeId": "8fe8e6d2-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.5240650402781816,
+         "percentage": 0.5259211050455292,
          "scoringFormatId": 5
         }
        ],
@@ -3600,9 +3600,9 @@
        "additionalInfo": "12-1",
        "choiceCounters": [
         {
-         "count": 402374,
+         "count": 408734,
          "outcomeId": "8fe8e6d3-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.46055393659419874,
+         "percentage": 0.45864102290770153,
          "scoringFormatId": 5
         }
        ],
@@ -4333,9 +4333,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 4081,
+         "count": 4153,
          "outcomeId": "8fe9f841-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.004671078686100307,
+         "percentage": 0.00466008741170464,
          "scoringFormatId": 5
         }
        ],
@@ -4412,9 +4412,9 @@
        "additionalInfo": "10-3",
        "choiceCounters": [
         {
-         "count": 64426,
+         "count": 65880,
          "outcomeId": "8fe9f842-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.07374146420747327,
+         "percentage": 0.07392404495138495,
          "scoringFormatId": 5
         }
        ],
@@ -4490,9 +4490,9 @@
        "abbrev": "WAKE",
        "choiceCounters": [
         {
-         "count": 52739,
+         "count": 53486,
          "outcomeId": "8fe9f843-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.060364621128704755,
+         "percentage": 0.060016719311927376,
          "scoringFormatId": 5
         }
        ],
@@ -4569,9 +4569,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 34005,
+         "count": 34663,
          "outcomeId": "8fe9f844-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.03892184041186987,
+         "percentage": 0.03889540331132144,
          "scoringFormatId": 5
         }
        ],
@@ -4648,9 +4648,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 11980,
+         "count": 12196,
          "outcomeId": "8fe9f845-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.013712208443881813,
+         "percentage": 0.013685149548073632,
          "scoringFormatId": 5
         }
        ],
@@ -4726,9 +4726,9 @@
        "abbrev": "UGA",
        "choiceCounters": [
         {
-         "count": 706443,
+         "count": 720807,
          "outcomeId": "8fe9f846-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.80858878712197,
+         "percentage": 0.808818595465588,
          "scoringFormatId": 5
         }
        ],
@@ -4903,9 +4903,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 20489,
+         "count": 20820,
          "outcomeId": "8fea4661-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.023451539132445284,
+         "percentage": 0.023362152639463188,
          "scoringFormatId": 5
         }
        ],
@@ -4982,9 +4982,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 77327,
+         "count": 78684,
          "outcomeId": "8fea4662-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.08850784159766686,
+         "percentage": 0.08829143219421333,
          "scoringFormatId": 5
         }
        ],
@@ -5060,9 +5060,9 @@
        "abbrev": "ND",
        "choiceCounters": [
         {
-         "count": 373347,
+         "count": 381131,
          "outcomeId": "8fea4663-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.4273298736141856,
+         "percentage": 0.4276676559861308,
          "scoringFormatId": 5
         }
        ],
@@ -5139,9 +5139,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 23885,
+         "count": 23994,
          "outcomeId": "8fea4664-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.027338572511028142,
+         "percentage": 0.026923702710436103,
          "scoringFormatId": 5
         }
        ],
@@ -5218,9 +5218,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 119295,
+         "count": 122027,
          "outcomeId": "8fea4665-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.13654406563546587,
+         "percentage": 0.13692667627933594,
          "scoringFormatId": 5
         }
        ],
@@ -5296,9 +5296,9 @@
        "abbrev": "UTAH",
        "choiceCounters": [
         {
-         "count": 259331,
+         "count": 264529,
          "outcomeId": "8fea4666-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.29682810750920824,
+         "percentage": 0.2968283801904206,
          "scoringFormatId": 5
         }
        ],
@@ -6016,9 +6016,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 2775,
+         "count": 2822,
          "outcomeId": "8fea9481-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.0031762419392130244,
+         "percentage": 0.003166570352957018,
          "scoringFormatId": 5
         }
        ],
@@ -6095,9 +6095,9 @@
        "additionalInfo": "10-3",
        "choiceCounters": [
         {
-         "count": 38348,
+         "count": 39151,
          "outcomeId": "8fea9482-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.04389280212069948,
+         "percentage": 0.04393139471602417,
          "scoringFormatId": 5
         }
        ],
@@ -6173,9 +6173,9 @@
        "abbrev": "WAKE",
        "choiceCounters": [
         {
-         "count": 23978,
+         "count": 24301,
          "outcomeId": "8fea9483-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.027445019538180144,
+         "percentage": 0.02726818786222838,
          "scoringFormatId": 5
         }
        ],
@@ -6252,9 +6252,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 18516,
+         "count": 18851,
          "outcomeId": "8fea9484-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.021193259728457068,
+         "percentage": 0.021152734841811745,
          "scoringFormatId": 5
         }
        ],
@@ -6331,9 +6331,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 7880,
+         "count": 8026,
          "outcomeId": "8fea9485-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.009019382515675183,
+         "percentage": 0.009005986411351178,
          "scoringFormatId": 5
         }
        ],
@@ -6409,9 +6409,9 @@
        "abbrev": "UGA",
        "choiceCounters": [
         {
-         "count": 526295,
+         "count": 537066,
          "outcomeId": "8fea9486-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.6023928833867095,
+         "percentage": 0.602642548965703,
          "scoringFormatId": 5
         }
        ],
@@ -6488,9 +6488,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 8623,
+         "count": 8767,
          "outcomeId": "8fea9487-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.00986981414120141,
+         "percentage": 0.009837463601833513,
          "scoringFormatId": 5
         }
        ],
@@ -6567,9 +6567,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 20245,
+         "count": 20601,
          "outcomeId": "8fea9488-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.023172258760132496,
+         "percentage": 0.023116412417174884,
          "scoringFormatId": 5
         }
        ],
@@ -6645,9 +6645,9 @@
        "abbrev": "ND",
        "choiceCounters": [
         {
-         "count": 109755,
+         "count": 112033,
          "outcomeId": "8fea9489-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.1256246609147119,
+         "percentage": 0.12571239417180496,
          "scoringFormatId": 5
         }
        ],
@@ -6724,9 +6724,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 6588,
+         "count": 6648,
          "outcomeId": "8fea948a-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.007540570052445191,
+         "percentage": 0.0074597305834366604,
          "scoringFormatId": 5
         }
        ],
@@ -6803,9 +6803,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 31716,
+         "count": 32403,
          "outcomeId": "8fea948b-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.036301870033902804,
+         "percentage": 0.0363594539854239,
          "scoringFormatId": 5
         }
        ],
@@ -6881,9 +6881,9 @@
        "abbrev": "UTAH",
        "choiceCounters": [
         {
-         "count": 78955,
+         "count": 80516,
          "outcomeId": "8fea948c-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.09037123686867184,
+         "percentage": 0.09034712209025061,
          "scoringFormatId": 5
         }
        ],
