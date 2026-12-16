@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { feedToSheet, feedWeek, fetchHarrisFeed, type FeedTable } from "./harris-feed";
+import { collegeWeekGames, feedToSheet, feedWeek, fetchHarrisFeed, type FeedTable } from "./harris-feed";
 import { checkRow, toHarrisRows, type HarrisRow } from "./harris-sheet";
 
 const FIX = path.join(__dirname, "../../../test/fixtures/picks/harris");
@@ -100,5 +100,44 @@ describe("fetchHarrisFeed", () => {
   it("refuses a table for a different week", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ tabs: { picks: w10 } }))));
     await expect(fetchHarrisFeed(9, "https://example.test/exec")).rejects.toThrow(/week 10 when asked for week 9/);
+  });
+});
+
+// 2026-12-16: his "Week 16" is bowl season. ESPN has no regular-season week 16
+// (Army-Navy closed week 15); the bowls and the playoff sit in postseason week 1.
+// With only the regular board to match against, the feed failed every pulse.
+describe("collegeWeekGames (bowl season)", () => {
+  const w16: FeedTable = load("feed-w16.json").picks;
+  const post = load("espn-cfb-post-2026.json");
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("falls back to ESPN's postseason board when the regular week is empty", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal("fetch", async (u: string) => {
+      urls.push(u);
+      return new Response(JSON.stringify(u.includes("seasontype=3") ? post : { events: [] }));
+    });
+    const games = await collegeWeekGames(2026, 16);
+    expect(urls).toHaveLength(2);
+    expect(urls[0]).toContain("seasontype=2");
+    expect(urls[1]).toContain("seasontype=3");
+    expect(urls[1]).toContain("week=1&");
+    expect(games).toHaveLength(47);
+    const { rows, problems } = toHarrisRows(feedToSheet(w16), games);
+    // 4 of his 44 are playoff games with no opponent yet ("TBD" at Utah): left out, not problems.
+    expect(problems).toEqual([]);
+    expect(rows).toHaveLength(40);
+  });
+
+  it("uses the regular board when it has games, and never the postseason in-season", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal("fetch", async (u: string) => {
+      urls.push(u);
+      return new Response(JSON.stringify(u.includes("seasontype=2") ? post : { events: [] }));
+    });
+    expect(await collegeWeekGames(2026, 9)).toHaveLength(47);
+    expect(urls).toHaveLength(1);
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ events: [] })));
+    expect(await collegeWeekGames(2026, 9)).toEqual([]);
   });
 });

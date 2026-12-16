@@ -4,7 +4,7 @@ import { watchProblems } from "@/lib/notify/problems";
 import { getPicksCore } from "./report";
 import { weekOf } from "./parse";
 import { type HarrisWeek, type SheetRow, parsePicks, toHarrisRows } from "./harris-sheet";
-import { HARRIS_SITE, feedToSheet, fetchHarrisFeed } from "./harris-feed";
+import { HARRIS_SITE, collegeWeekGames, feedToSheet, fetchHarrisFeed } from "./harris-feed";
 import { type HarrisReport, harrisReport, harrisSummary } from "./harris-track";
 import { redisStore } from "./learning/store";
 
@@ -40,6 +40,8 @@ async function gamesFor(week: number): Promise<{ away: string; home: string }[]>
     out.set(rest, { away, home });
   }
   if (core.week === week) for (const r of core.rows) out.set(`${r.away}@${r.home}`, { away: r.away, home: r.home });
+  // Bowl season (his "Week 16") has no board in our core: read ESPN's (2026-12-16).
+  if (!out.size) return collegeWeekGames(core.season, week);
   return [...out.values()];
 }
 

@@ -19,6 +19,7 @@
 // Pure except fetchHarrisFeed, which makes one GET per call.
 
 import type { SheetRow } from "./harris-sheet";
+import { teamKey } from "./parse";
 
 export const HARRIS_FEED_URL =
   "https://script.google.com/macros/s/AKfycbw3S_kSEI0DMFLhKy8LHjy8jUWpJZUMZo5bazqmOyDbUvE9Rxik7D6za_axLVL7QqU5/exec";
@@ -67,7 +68,9 @@ export function feedToSheet(table: FeedTable): SheetRow[] {
   const iEdge = col(/^edge$/i);
   if ([iAway, iHome, iSpread, iModel, iEdge].some((i) => i < 0)) throw new Error(`Harris feed is missing a column (headers: ${table.headers.join(", ")})`);
   return table.rows
-    .filter((r) => (r[iAway] ?? "").trim() && (r[iHome] ?? "").trim())
+    // A playoff game whose opponent isn't set yet ("TBD" at Utah, no spread; 2026-12-16)
+    // is not a game to match: it comes back filled in once the earlier round is played.
+    .filter((r) => [r[iAway], r[iHome]].every((t) => (t ?? "").trim() && !/^tbd$/i.test(t.trim())))
     .map((r) => {
       const model = num(r[iModel]);
       const spread = num(r[iSpread]);
@@ -94,4 +97,39 @@ export async function fetchHarrisFeed(week: number, url = HARRIS_FEED_URL): Prom
   const got = feedWeek(table);
   if (got !== week) throw new Error(`Harris feed sent week ${got ?? "unknown"} when asked for week ${week}`);
   return table;
+}
+
+const ESPN_CFB = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard";
+/** Past this week an empty regular-season board means bowl season (Army-Navy closes the regular season). */
+const LAST_REGULAR_WEEK_MIN = 14;
+
+interface EspnBoard {
+  events?: { competitions?: { competitors?: { homeAway: string; team: { location?: string } }[] }[] }[];
+}
+
+async function espnGames(type: number, season: number, week: number): Promise<{ away: string; home: string }[]> {
+  const res = await fetch(`${ESPN_CFB}?week=${week}&seasontype=${type}&dates=${season}&groups=80&limit=400`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`ESPN college scoreboard answered ${res.status}`);
+  const out: { away: string; home: string }[] = [];
+  for (const e of ((await res.json()) as EspnBoard).events ?? []) {
+    const c = e.competitions?.[0]?.competitors ?? [];
+    const h = c.find((x) => x.homeAway === "home")?.team.location;
+    const a = c.find((x) => x.homeAway === "away")?.team.location;
+    if (h && a) out.push({ away: teamKey("cfb", a), home: teamKey("cfb", h) });
+  }
+  return out;
+}
+
+/**
+ * The college games of one of his weeks, straight from ESPN, for when our
+ * picks core has none (2026-12-16). His "Week 16" is bowl season: ESPN has no
+ * regular-season week 16 and keeps every bowl and playoff game in postseason
+ * week 1, so an empty regular week late in the season reads that board.
+ *   collegeWeekGames(2026, 9)  -> regular week 9 (seasontype=2)
+ *   collegeWeekGames(2026, 16) -> regular week 16 is empty -> postseason week 1 (47 games)
+ */
+export async function collegeWeekGames(season: number, week: number): Promise<{ away: string; home: string }[]> {
+  const regular = await espnGames(2, season, week);
+  if (regular.length || week <= LAST_REGULAR_WEEK_MIN) return regular;
+  return espnGames(3, season, 1);
 }
