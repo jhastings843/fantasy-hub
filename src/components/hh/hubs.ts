@@ -47,10 +47,11 @@ export const HUBS: Hub[] = [
     key: "fantasy",
     label: "Fantasy",
     href: "/fantasy",
-    owns: (p) => ["/fantasy", "/l", "/survivor", "/strategy", "/resources"].some((b) => under(p, b)),
+    owns: (p) => ["/fantasy", "/l", "/survivor", "/contests", "/strategy", "/resources"].some((b) => under(p, b)),
     tabs: [
       { href: "/fantasy", label: "Leagues", owns: (p) => under(p, "/fantasy") || under(p, "/l") },
       { href: "/survivor", label: "Survivor", owns: (p) => under(p, "/survivor") },
+      { href: "/contests", label: "Contests", owns: (p) => under(p, "/contests") },
       { href: "/strategy", label: "Strategy", owns: (p) => under(p, "/strategy") },
       { href: "/resources", label: "Resources", owns: (p) => under(p, "/resources") },
     ],
