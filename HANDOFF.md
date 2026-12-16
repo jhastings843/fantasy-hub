@@ -1,3 +1,9 @@
+# 2026-12-16: Fantasy > Contests, JLCS Event #1 CFP optimizer (8230c8d, c59b4f0, 58317cc, pushed, live)
+- Brief: docs/yap-2026-12-16.md. Engine src/lib/contests/ (bracket with byes, JLCS points, best-4 objective, optimizeContest/rescoreContest). Data: scripts/contests-cfp.mts -> data/contests/cfp-2026.json (run: npx tsx --tsconfig scripts/tsconfig.json scripts/contests-cfp.mts; --odds spends ~4 Odds API credits). Page src/app/contests/.
+- Real data: ESPN gambit API (field, 873k brackets' pick shares, scoring 75/75/150/300), ratings 65% our CFB model + 35% futures-calibrated. Recommends Wake Forest champion (model 12%, market ~5-7%, public 2.7%); holds at 0% model weight too.
+- Open: Jingles' own CFP bracket unknown (Beat Jingles vs random entry). Tiebreaker rule (closest vs not over) unconfirmed. Jack's $25 buddy pool rules pending. Event #2 NFL Playoffs format pending. Jack's event scores go in src/app/contests/scores.ts.
+- Gotcha: git pull --ff-only errors here ("multiple branches"); use git fetch + status. vercel CLI broken (bad node path in /opt/homebrew/bin/vercel).
+
 # 2026-12-08: Chopped week 13; FAAB email stops; season review (7784381, b4dce1f, a447cce)
 - Jack was chopped week 13 (105.3 vs 113.1, 4th of 16, $55 left) and still got the Tuesday FAAB email. report.ts now returns state "eliminated" when our roster is empty (roster-diff isEliminated); run.ts skips non-ok states, /faab shows "You've been chopped" with a link to the review. Verified on prod /api/faab.
 - Season review (Jack: analyze the whole season, FAAB, points, FantasyCalc, backtest the route, learn for next year; auto page + email; auto-apply rules of thumb; card replay + hindsight).
