@@ -1,3 +1,10 @@
+# 2026-12-16: Harris feed in bowl week (511270c, pushed, deployed)
+- Symptom: "Pulse harris-feed: problems 3 runs in a row" push; error "No college games on file for week 16".
+- Cause: his "Week 16" is bowl season. ESPN has no regular-season week 16 (Army-Navy closed week 15); bowls and the playoff sit in postseason week 1 (seasontype=3, 47 games). Our cfb core only has regular weeks, so gamesFor(16) was empty.
+- Fix: harris-feed.ts collegeWeekGames(season, week): ESPN regular week, and past week 14 an empty one falls back to postseason week 1. gamesFor uses it when the core has no games. feedToSheet skips rows with a TBD team (4 CFP quarterfinals with no opponent yet). Fixtures: test/fixtures/picks/harris/feed-w16.json, espn-cfb-post-2026.json.
+- Live: POST /api/picks/harris {feed:true, week:16} -> verified, 0 problems.
+- Open: the Harris tracker grades from core.finals (regular weeks only), so bowl results won't grade yet.
+
 # 2026-12-16: Fantasy > Contests, JLCS Event #1 CFP optimizer (8230c8d, c59b4f0, 58317cc, pushed, live)
 - Update same day: $25 tailgate pool added (bb0ba79). Rerun after contests-cfp: npx tsx --tsconfig scripts/tsconfig.json scripts/contests-tailgate.mts (about 8 s, writes data/contests/tailgate-2026.json; page flags "Out of date" if cfp data is newer).
 - Brief: docs/yap-2026-12-16.md. Engine src/lib/contests/ (bracket with byes, JLCS points, best-4 objective, optimizeContest/rescoreContest). Data: scripts/contests-cfp.mts -> data/contests/cfp-2026.json (run: npx tsx --tsconfig scripts/tsconfig.json scripts/contests-cfp.mts; --odds spends ~4 Odds API credits). Page src/app/contests/.
