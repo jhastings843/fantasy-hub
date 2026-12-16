@@ -115,14 +115,3 @@ export function SeasonCard({ nextEvent = 1 }: { nextEvent?: number }) {
     </Section>
   );
 }
-
-export function PoolCard() {
-  return (
-    <Section label="$25 CFP pool">
-      <p className="text-[15px] font-semibold text-hh-ink">Waiting for the pool rules</p>
-      <p className="mt-1 text-sm leading-relaxed text-hh-ink-2">
-        Same optimizer, its own scoring and field size. Needed: the format, how picks score, how many entries, and how it pays. Your second ESPN bracket is free for it if the pool runs on ESPN.
-      </p>
-    </Section>
-  );
-}

@@ -3,7 +3,9 @@ import { AlertTriangle } from "lucide-react";
 import { PageHead } from "@/components/hh/ui";
 import ContestsView from "./ContestsView";
 import NextLock from "./NextLock";
-import { PoolCard, SeasonCard } from "./SeasonCard";
+import { SeasonCard } from "./SeasonCard";
+import TailgatePool from "./TailgatePool";
+import { TAILGATE_RUN_FILE } from "./tailgate-data";
 import { CFP_CONFIG, getCfpData } from "./data";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +43,9 @@ export default async function ContestsPage() {
 
         <NextLock locksAt={locksAt} fixture={!!data.fixture} />
 
-        <ContestsView config={CFP_CONFIG} data={data} aside={<PoolCard />} />
+        <ContestsView config={CFP_CONFIG} data={data} />
+
+        <TailgatePool run={TAILGATE_RUN_FILE} stale={TAILGATE_RUN_FILE.dataFetchedAt !== data.fetchedAt} rounds={CFP_CONFIG.bracket.rounds} />
 
         <SeasonCard nextEvent={1} />
       </div>

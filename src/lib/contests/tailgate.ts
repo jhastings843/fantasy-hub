@@ -1,0 +1,103 @@
+// Jack's friends' $25 CFP pool (Jack, 2026-12-16): ESPN CFP Bracket Challenge
+// group "Still Never Lost a Tailgate", private, organized by Zach. Same game
+// and scoring as JLCS Event #1 (75/75/150/300), so it reuses the CFP data and
+// the engine's candidates; only the objective (dollars) differs (cash.ts).
+// The group password is deliberately not stored anywhere.
+//
+// Rules, from the organizer's post (pasted by Jack Dec 16):
+// - $25 for one entry, $40 for two. Edits until 8 PM ET Fri Dec 18 (first game).
+// - 2nd place wins $50; 1st place wins the rest of the pot.
+// - 2+ tied for 1st SPLIT the pot (less the $50 for the highest runner-up).
+//   No total-points tiebreaker.
+//
+//   const r = runTailgate(CFP_2026_DATA);
+//   r.scenarios[0].best.picks          -> the bracket to enter
+//   optionNet(r.scenarios[0].options[0], 240) -> { ev, net, se }
+
+import { chalk, fillBracket, mostLikely, picksToRecord, type Picks, type PreparedBracket } from "./bracket";
+import { analyzeCashPool, type CashPoolResult } from "./cash";
+import { JLCS_CFP_2026 } from "./cfp";
+import { optimizeContest } from "./optimize";
+import { scoringInUse } from "./scoring";
+import type { ContestData } from "./types";
+
+/** The run /contests makes for JLCS Event #1 by default (ContestsView uses these). */
+export const JLCS_PAGE_RUN = { fieldSize: 300, objective: "best4", T: 3000, K: 400, seed: 2027 } as const;
+
+export const TAILGATE_POOL = {
+  id: "tailgate-cfp-2026",
+  name: "Still Never Lost a Tailgate",
+  host: "ESPN CFP Bracket Challenge, private group",
+  organizer: "Zach",
+  venmo: "@zachking",
+  /** Buy-in by entry count. */
+  fee: [25, 40],
+  maxEntries: 2,
+  second: 50,
+  locksAt: "2026-12-19T01:00:00.000Z",
+  /** Brackets in the group on Dec 16 (Jack included): 9 people, Ryan has 2, Devin's not filled. */
+  members: ["Thomas", "Jack Hastings", "Ryan G (2 brackets)", "Jason", "Paul", "Zach", "Jack Erbey", "Devin (not filled)", "Nick"],
+  scenarios: [
+    { id: "devin-in", label: "10 brackets (Devin pays)", nOpp: 9, pot: 240 },
+    { id: "devin-out", label: "9 brackets (Devin out)", nOpp: 8, pot: 215 },
+  ],
+  /** Jack's current bracket: only its champion is visible to us. */
+  currentChampion: "61",
+} as const;
+
+/** Every assumption behind the tailgate numbers, in plain words. */
+export const TAILGATE_ASSUMPTIONS = [
+  "Pot is an estimate: 8 people at $25 plus Ryan's $40 for two = $240 with Devin, $215 without. A second entry from you adds $15. Change it above if Zach posts the real number.",
+  "Other entries are hidden until lock, so each is drawn from ESPN's national pick shares (873k brackets). Friends may lean more on Georgia than the nation; this is an estimate.",
+  "Your current bracket: we can only see Georgia as champion, so we assume the rest is our most likely bracket with Georgia winning it.",
+  "A tie for 2nd splits the $50 (the post doesn't say).",
+  "If every entry ties, there is no runner-up and the whole pot is split.",
+  "The JLCS bracket is the one the page recommends at its default settings (300 entries, ranked by best-4 points).",
+  "Win chances are the same blend as JLCS: 65% our CFB model, 35% market futures.",
+];
+
+/** Jack's current bracket: Georgia champion, otherwise our most likely picks. */
+export function currentBracket(p: PreparedBracket): Picks {
+  const champ = p.teams.findIndex((t) => t.id === TAILGATE_POOL.currentChampion);
+  const ml = mostLikely(p).picks;
+  if (champ < 0) return chalk(p);
+  if (ml[p.G - 1] === champ) return ml;
+  return fillBracket(p, new Map([[champ, p.R - 1]]), 0);
+}
+
+export interface TailgateRun extends CashPoolResult {
+  jlcsLabel: string;
+  fee: readonly number[];
+  second: number;
+}
+
+export function runTailgate(data: ContestData, opts: { Tsearch?: number; Treport?: number; seed?: number } = {}): TailgateRun {
+  const config = JLCS_CFP_2026;
+  const scoring = scoringInUse(data, config.scoring);
+  const jl = optimizeContest(config, data, { ...JLCS_PAGE_RUN });
+  const p = jl.state.prepared;
+  const cur = currentBracket(p);
+  const jlcsLabel = `JLCS bracket (${jl.recommended.champion.abbr} champion)`;
+  const res = analyzeCashPool(p, scoring, jl.state.cands.map((c) => c.picks), {
+    second: TAILGATE_POOL.second,
+    fee: [...TAILGATE_POOL.fee],
+    scenarios: TAILGATE_POOL.scenarios.map((s) => ({ ...s })),
+    current: picksToRecord(p, cur),
+    jlcs: jl.recommended.picks,
+    currentLabel: "Your current bracket (UGA champion)",
+    jlcsLabel,
+    ...opts,
+  });
+  return { ...res, jlcsLabel, fee: TAILGATE_POOL.fee, second: TAILGATE_POOL.second };
+}
+
+/** What scripts/contests-tailgate.mts writes to data/contests/tailgate-2026.json and /contests reads. */
+export interface TailgateFile extends TailgateRun {
+  /** fetchedAt of the CFP data the run used: the page warns when it no longer matches. */
+  dataFetchedAt: string;
+  builtAt: string;
+  seed: number;
+}
+
+/** Sims and seed for the saved run. Search on one set, report on a fresh one. */
+export const TAILGATE_RUN = { Tsearch: 80_000, Treport: 300_000, seed: 11 } as const;

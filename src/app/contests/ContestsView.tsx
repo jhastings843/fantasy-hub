@@ -8,14 +8,16 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { BracketChoice, ChoiceRow, ContestConfig, ContestData, ContestResult, Objective } from "@/lib/contests";
+import { JLCS_PAGE_RUN } from "@/lib/contests/tailgate";
 import { Chip, Disclosure, Num, Section, Stat } from "@/components/hh/ui";
 import { TeamLogo } from "@/components/TeamLogo";
 import type { FromWorker, ResultView, ToWorker } from "./optimizer.worker";
 import c from "./contests.module.css";
 
-const T_SIMS = 3000;
-const K_OPP = 400;
-const SEED = 2027;
+// Same run the tailgate pool's saved numbers assume (src/lib/contests/tailgate.ts).
+const T_SIMS = JLCS_PAGE_RUN.T;
+const K_OPP = JLCS_PAGE_RUN.K;
+const SEED = JLCS_PAGE_RUN.seed;
 const QUICK_SIZES = [100, 300, 600, 1000];
 
 type TabId = "recommended" | "safe" | "balanced" | "maxWin";
@@ -377,7 +379,7 @@ function Skeleton() {
 /* ---------------------------------------------------------------- page body */
 
 export default function ContestsView({ config, data, aside }: { config: ContestConfig; data: ContestData; aside?: ReactNode }) {
-  const [objective, setObjective] = useState<Objective>("best4");
+  const [objective, setObjective] = useState<Objective>(JLCS_PAGE_RUN.objective);
   const [fieldSize, setFieldSize] = useState(config.defaultFieldSize);
   const [sizeText, setSizeText] = useState(String(config.defaultFieldSize));
   const [tab, setTab] = useState<TabId>("recommended");
