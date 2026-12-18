@@ -22,7 +22,7 @@ import { scoringInUse } from "./scoring";
 import type { ContestData } from "./types";
 
 /** The run /contests makes for JLCS Event #1 by default (ContestsView uses these). */
-export const JLCS_PAGE_RUN = { fieldSize: 98, objective: "best4", T: 3000, K: 400, seed: 2027 } as const;
+export const JLCS_PAGE_RUN = { fieldSize: 104, objective: "best4", T: 3000, K: 400, seed: 2027 } as const;
 
 export const TAILGATE_POOL = {
   id: "tailgate-cfp-2026",
@@ -35,12 +35,12 @@ export const TAILGATE_POOL = {
   maxEntries: 2,
   second: 50,
   locksAt: "2026-12-19T01:00:00.000Z",
-  /** ESPN group on Dec 18 noon ET: 19 brackets from 14 people (Jack's 2 included); 4 unfinished (Drew's 2nd, Wyatt, Madison, Devin). */
-  members: ["Thomas", "Drew (2, 1 unfinished)", "Paul (2)", "Jack Hastings (2)", "Ryan G (2)", "Jason", "Wyatt (unfinished)", "Madison (unfinished)", "Jeremiah", "Zach K (2)", "Zach D", "Jack Erbey", "Devin (unfinished)", "Nick"],
+  /** ESPN group on Dec 18 6 PM ET: 19 brackets from 14 people (Jack's 2 included); 2 unfinished (Wyatt, Devin). */
+  members: ["Thomas", "Drew (2)", "Paul (2)", "Jack Hastings (2)", "Ryan G (2)", "Jason", "Wyatt (unfinished)", "Madison", "Jeremiah", "Zach K (2)", "Zach D", "Jack Erbey", "Devin (unfinished)", "Nick"],
   // pot counts Jack at $25; his 2nd entry adds $15 on the page.
   scenarios: [
     { id: "all-in", label: "19 brackets (all pay)", nOpp: 17, pot: 410 },
-    { id: "finished-only", label: "15 brackets (finished only)", nOpp: 13, pot: 320 },
+    { id: "finished-only", label: "17 brackets (finished only)", nOpp: 15, pot: 360 },
   ],
   /** Jack's current bracket: only its champion is visible to us. */
   currentChampion: "61",
@@ -48,12 +48,12 @@ export const TAILGATE_POOL = {
 
 /** Every assumption behind the tailgate numbers, in plain words. */
 export const TAILGATE_ASSUMPTIONS = [
-  "Pot is an estimate from the ESPN group on Dec 18: 9 people at $25 and 5 at $40 for two = $425 with all 19 brackets; $335 if the 4 unfinished brackets drop out (Drew then pays $25). Shown with you at $25; a second entry adds $15.",
+  "Pot is an estimate from the ESPN group on Dec 18: 9 people at $25 and 5 at $40 for two = $425 with all 19 brackets; $375 if Wyatt's and Devin's unfinished brackets drop out. Shown with you at $25; a second entry adds $15.",
   "Other entries are hidden until lock, so each is drawn from ESPN's national pick shares (about 890k brackets). Friends may lean more on Georgia than the nation; this is an estimate.",
   "Your current bracket: we can only see Georgia as champion, so we assume the rest is our most likely bracket with Georgia winning it.",
   "A tie for 2nd splits the $50 (the post doesn't say).",
   "If every entry ties, there is no runner-up and the whole pot is split.",
-  "The JLCS bracket is the one the page recommends at its default settings (98 entries, the ESPN group count on Dec 18, ranked by best-4 points).",
+  "The JLCS bracket is the one the page recommends at its default settings (104 entries, the ESPN group count at 6 PM Dec 18, ranked by best-4 points).",
   "Win chances are the same as JLCS: first round 80% posted lines and 20% our model, later rounds title futures (betting market) for later rounds. Our own model is left out of later rounds since Dec 16: it cannot see Wake Forest losing its head coach.",
 ];
 

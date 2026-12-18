@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-16T19:36:41.495Z",
+ "fetchedAt": "2026-12-18T23:08:18.124Z",
  "periods": [
   {
    "abbrev": "CFP Bracket Challenge",
@@ -31,8 +31,8 @@
     "hoursBeforeFirstPropLockGameStart": 8,
     "hoursBeforeFirstPropLockPeriodStart": 8,
     "lastUpdateInfo": {
-     "clientAddress": "10.75.92.105",
-     "date": 1793807637467,
+     "clientAddress": "10.164.47.252",
+     "date": 1797603368885,
      "platform": "chui-admin",
      "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
     },
@@ -49,6 +49,12 @@
        "enabled": true,
        "hoursOffset": 2,
        "subject": "Play CFP Bracket Challenge!"
+      },
+      {
+       "body": "Who you got: Georgia or the field? Brackets lock tonight - get yours in!",
+       "enabled": true,
+       "hoursOffset": 8,
+       "subject": "Play CFP Bracket Challenge"
       }
      ],
      "enabled": true,
@@ -176,8 +182,8 @@
    "id": 292,
    "key": "college-football-playoff-challenge-2026",
    "lastUpdateInfo": {
-    "clientAddress": "10.75.92.111",
-    "date": 1796750543205,
+    "clientAddress": "10.164.47.252",
+    "date": 1797603368885,
     "platform": "chui-admin",
     "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
    },
@@ -267,6 +273,46 @@
       "sendInProgress": false,
       "sentDate": 1796667021867,
       "type": "LAUNCH"
+     },
+     {
+      "numberSent": 84078,
+      "propositionId": null,
+      "scoringPeriodId": 1,
+      "sendInProgress": false,
+      "sentDate": 1797613252975,
+      "type": "REMINDER_PUSH"
+     },
+     {
+      "numberSent": 1824327,
+      "propositionId": null,
+      "scoringPeriodId": 8,
+      "sendInProgress": false,
+      "sentDate": 1797614748990,
+      "type": "LAUNCH_PUSH"
+     },
+     {
+      "numberSent": 83980,
+      "propositionId": null,
+      "scoringPeriodId": 1,
+      "sendInProgress": false,
+      "sentDate": 1797613336743,
+      "type": "REMINDER"
+     },
+     {
+      "numberSent": 1848167,
+      "propositionId": null,
+      "scoringPeriodId": 8,
+      "sendInProgress": false,
+      "sentDate": 1797616740404,
+      "type": "LAUNCH"
+     },
+     {
+      "numberSent": 0,
+      "propositionId": null,
+      "scoringPeriodId": 2,
+      "sendInProgress": true,
+      "sentDate": null,
+      "type": "LAUNCH_PUSH"
      }
     ]
    },
@@ -304,7 +350,7 @@
      "id": "8fe5b280-d7af-11f1-9679-97d0b83c1337",
      "lastUpdateInfo": {
       "clientAddress": null,
-      "date": 1797430964310,
+      "date": 1797566914846,
       "platform": "gambit-processor",
       "source": "PropositionAutomationTaskProcessor"
      },
@@ -356,9 +402,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 65129,
+         "count": 83789,
          "outcomeId": "8fe5b281-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.07308134674618626,
+         "percentage": 0.07099992543181756,
          "scoringFormatId": 5
         }
        ],
@@ -407,7 +453,7 @@
         },
         {
          "type": "BETTING_LINE",
-         "value": "700"
+         "value": "625"
         },
         {
          "type": "COLOR_PRIMARY",
@@ -439,9 +485,9 @@
        "additionalInfo": "10-3",
        "choiceCounters": [
         {
-         "count": 826056,
+         "count": 1096339,
          "outcomeId": "8fe5b282-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.9269186532538137,
+         "percentage": 0.9290000745681825,
          "scoringFormatId": 5
         }
        ],
@@ -490,7 +536,7 @@
         },
         {
          "type": "BETTING_LINE",
-         "value": "-1100"
+         "value": "-950"
         },
         {
          "type": "COLOR_PRIMARY",
@@ -681,7 +727,7 @@
      "id": "8fe78740-d7af-11f1-9679-97d0b83c1337",
      "lastUpdateInfo": {
       "clientAddress": null,
-      "date": 1797432980623,
+      "date": 1797516709580,
       "platform": "gambit-processor",
       "source": "PropositionAutomationTaskProcessor"
      },
@@ -737,9 +783,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 243375,
+         "count": 322640,
          "outcomeId": "8fe78741-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.273091445659431,
+         "percentage": 0.273394072507389,
          "scoringFormatId": 5
         }
        ],
@@ -788,7 +834,7 @@
         },
         {
          "type": "BETTING_LINE",
-         "value": "170"
+         "value": "164"
         },
         {
          "type": "COLOR_PRIMARY",
@@ -820,9 +866,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 647810,
+         "count": 857488,
          "outcomeId": "8fe78742-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.726908554340569,
+         "percentage": 0.726605927492611,
          "scoringFormatId": 5
         }
        ],
@@ -871,7 +917,7 @@
         },
         {
          "type": "BETTING_LINE",
-         "value": "-205"
+         "value": "-198"
         },
         {
          "type": "COLOR_PRIMARY",
@@ -1188,7 +1234,7 @@
      "id": "8fe6c3f0-d7af-11f1-9679-97d0b83c1337",
      "lastUpdateInfo": {
       "clientAddress": null,
-      "date": 1797282649772,
+      "date": 1797634697394,
       "platform": "gambit-processor",
       "source": "PropositionAutomationTaskProcessor"
      },
@@ -1244,9 +1290,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 585676,
+         "count": 770854,
          "outcomeId": "8fe6c3f1-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.6571879015019328,
+         "percentage": 0.6531952466173161,
          "scoringFormatId": 5
         }
        ],
@@ -1295,7 +1341,7 @@
         },
         {
          "type": "BETTING_LINE",
-         "value": "-108"
+         "value": "-105"
         },
         {
          "type": "COLOR_PRIMARY",
@@ -1327,9 +1373,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 305509,
+         "count": 409274,
          "outcomeId": "8fe6c3f2-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.34281209849806715,
+         "percentage": 0.3468047533826839,
          "scoringFormatId": 5
         }
        ],
@@ -1378,7 +1424,7 @@
         },
         {
          "type": "BETTING_LINE",
-         "value": "-112"
+         "value": "-115"
         },
         {
          "type": "COLOR_PRIMARY",
@@ -1443,7 +1489,7 @@
      "id": "8fe84a90-d7af-11f1-9679-97d0b83c1337",
      "lastUpdateInfo": {
       "clientAddress": null,
-      "date": 1797430604736,
+      "date": 1797625981961,
       "platform": "gambit-processor",
       "source": "PropositionAutomationTaskProcessor"
      },
@@ -1499,9 +1545,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 247694,
+         "count": 301347,
          "outcomeId": "8fe84a91-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.27793593068152617,
+         "percentage": 0.25534981620731206,
          "scoringFormatId": 5
         }
        ],
@@ -1550,7 +1596,7 @@
         },
         {
          "type": "BETTING_LINE",
-         "value": "260"
+         "value": "245"
         },
         {
          "type": "COLOR_PRIMARY",
@@ -1582,9 +1628,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 643497,
+         "count": 878787,
          "outcomeId": "8fe84a92-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.7220640693184738,
+         "percentage": 0.744650183792688,
          "scoringFormatId": 5
         }
        ],
@@ -1633,7 +1679,7 @@
         },
         {
          "type": "BETTING_LINE",
-         "value": "-325"
+         "value": "-305"
         },
         {
          "type": "COLOR_PRIMARY",
@@ -1882,10 +1928,10 @@
     "automationScoringPeriodOffset": 0,
     "geolocationMetricsEnabled": false,
     "lastUpdateInfo": {
-     "clientAddress": "10.164.43.27",
-     "date": 1796743461205,
+     "clientAddress": "10.164.115.163",
+     "date": 1797450936428,
      "platform": "chui-admin",
-     "source": "{969DDFA7-B575-4017-966C-ED83EC3EDF37}"
+     "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
     },
     "lockType": "FIRST_PROP",
     "picksPerPropByPeriod": {
@@ -1930,7 +1976,7 @@
       "SMART"
      ]
     },
-    "supportsFansOfGroups": false,
+    "supportsFansOfGroups": true,
     "supportsGroups": true,
     "supportsLeaderboard": true,
     "teamsPerRegion": 12
@@ -1983,7 +2029,9 @@
      "showWelcomeModal": "false",
      "type": "",
      "headerLayout": "CENTER",
-     "appearance": "default"
+     "appearance": "default",
+     "appTabUnderlineColorDarkMode": "",
+     "appTabUnderlineColorLightMode": ""
     },
     "text": {
      "bracketChampionPickPhrase": "Congrats! Your Pick To Be The National Champ Is: <% championPickName %>",
@@ -2107,8 +2155,8 @@
     "hoursBeforeFirstPropLockGameStart": 8,
     "hoursBeforeFirstPropLockPeriodStart": 8,
     "lastUpdateInfo": {
-     "clientAddress": "10.75.92.105",
-     "date": 1793807637467,
+     "clientAddress": "10.164.47.252",
+     "date": 1797603368885,
      "platform": "chui-admin",
      "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
     },
@@ -2125,6 +2173,12 @@
        "enabled": true,
        "hoursOffset": 2,
        "subject": "Play CFP Bracket Challenge!"
+      },
+      {
+       "body": "Who you got: Georgia or the field? Brackets lock tonight - get yours in!",
+       "enabled": true,
+       "hoursOffset": 8,
+       "subject": "Play CFP Bracket Challenge"
       }
      ],
      "enabled": true,
@@ -2252,8 +2306,8 @@
    "id": 292,
    "key": "college-football-playoff-challenge-2026",
    "lastUpdateInfo": {
-    "clientAddress": "10.75.92.111",
-    "date": 1796750543205,
+    "clientAddress": "10.164.47.252",
+    "date": 1797603368885,
     "platform": "chui-admin",
     "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
    },
@@ -2343,6 +2397,46 @@
       "sendInProgress": false,
       "sentDate": 1796667021867,
       "type": "LAUNCH"
+     },
+     {
+      "numberSent": 84078,
+      "propositionId": null,
+      "scoringPeriodId": 1,
+      "sendInProgress": false,
+      "sentDate": 1797613252975,
+      "type": "REMINDER_PUSH"
+     },
+     {
+      "numberSent": 1824327,
+      "propositionId": null,
+      "scoringPeriodId": 8,
+      "sendInProgress": false,
+      "sentDate": 1797614748990,
+      "type": "LAUNCH_PUSH"
+     },
+     {
+      "numberSent": 83980,
+      "propositionId": null,
+      "scoringPeriodId": 1,
+      "sendInProgress": false,
+      "sentDate": 1797613336743,
+      "type": "REMINDER"
+     },
+     {
+      "numberSent": 1848167,
+      "propositionId": null,
+      "scoringPeriodId": 8,
+      "sendInProgress": false,
+      "sentDate": 1797616740404,
+      "type": "LAUNCH"
+     },
+     {
+      "numberSent": 0,
+      "propositionId": null,
+      "scoringPeriodId": 2,
+      "sendInProgress": true,
+      "sentDate": null,
+      "type": "LAUNCH_PUSH"
      }
     ]
    },
@@ -2443,9 +2537,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 55244,
+         "count": 72342,
          "outcomeId": "8fe934f1-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.061989373699063606,
+         "percentage": 0.06130013015537298,
          "scoringFormatId": 5
         }
        ],
@@ -2522,9 +2616,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 19603,
+         "count": 25938,
          "outcomeId": "8fe934f2-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.02199655514848208,
+         "percentage": 0.021978971772553486,
          "scoringFormatId": 5
         }
        ],
@@ -2601,9 +2695,9 @@
        "additionalInfo": "12-1",
        "choiceCounters": [
         {
-         "count": 816338,
+         "count": 1081848,
          "outcomeId": "8fe934f3-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.9160140711524544,
+         "percentage": 0.9167208980720736,
          "scoringFormatId": 5
         }
        ],
@@ -2772,9 +2866,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 58385,
+         "count": 74645,
          "outcomeId": "8fe98311-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.06551345334501807,
+         "percentage": 0.06325129180245632,
          "scoringFormatId": 5
         }
        ],
@@ -2851,9 +2945,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 186882,
+         "count": 243917,
          "outcomeId": "8fe98312-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.20969915539990866,
+         "percentage": 0.20668585092879282,
          "scoringFormatId": 5
         }
        ],
@@ -2930,9 +3024,9 @@
        "additionalInfo": "11-1",
        "choiceCounters": [
         {
-         "count": 645924,
+         "count": 861572,
          "outcomeId": "8fe98313-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.7247873912550733,
+         "percentage": 0.7300628572687509,
          "scoringFormatId": 5
         }
        ],
@@ -3105,9 +3199,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 85378,
+         "count": 100352,
          "outcomeId": "8fe9aa21-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.09580277944534524,
+         "percentage": 0.08503484367797391,
          "scoringFormatId": 5
         }
        ],
@@ -3184,9 +3278,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 285500,
+         "count": 390295,
          "outcomeId": "8fe9aa22-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.3203599701521009,
+         "percentage": 0.3307225995824182,
          "scoringFormatId": 5
         }
        ],
@@ -3263,9 +3357,9 @@
        "additionalInfo": "13-0",
        "choiceCounters": [
         {
-         "count": 520307,
+         "count": 689481,
          "outcomeId": "8fe9aa23-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.5838372504025539,
+         "percentage": 0.5842425567396079,
          "scoringFormatId": 5
         }
        ],
@@ -3442,9 +3536,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 13758,
+         "count": 18540,
          "outcomeId": "8fe8e6d1-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.01543787204676919,
+         "percentage": 0.015710160253802976,
          "scoringFormatId": 5
         }
        ],
@@ -3521,9 +3615,9 @@
        "additionalInfo": "10-3",
        "choiceCounters": [
         {
-         "count": 468693,
+         "count": 647338,
          "outcomeId": "8fe8e6d2-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.5259211050455292,
+         "percentage": 0.5485320236448927,
          "scoringFormatId": 5
         }
        ],
@@ -3600,9 +3694,9 @@
        "additionalInfo": "12-1",
        "choiceCounters": [
         {
-         "count": 408734,
+         "count": 514250,
          "outcomeId": "8fe8e6d3-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.45864102290770153,
+         "percentage": 0.43575781610130426,
          "scoringFormatId": 5
         }
        ],
@@ -3770,10 +3864,10 @@
     "automationScoringPeriodOffset": 0,
     "geolocationMetricsEnabled": false,
     "lastUpdateInfo": {
-     "clientAddress": "10.164.43.27",
-     "date": 1796743461205,
+     "clientAddress": "10.164.115.163",
+     "date": 1797450936428,
      "platform": "chui-admin",
-     "source": "{969DDFA7-B575-4017-966C-ED83EC3EDF37}"
+     "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
     },
     "lockType": "FIRST_PROP",
     "picksPerPropByPeriod": {
@@ -3818,7 +3912,7 @@
       "SMART"
      ]
     },
-    "supportsFansOfGroups": false,
+    "supportsFansOfGroups": true,
     "supportsGroups": true,
     "supportsLeaderboard": true,
     "teamsPerRegion": 12
@@ -3871,7 +3965,9 @@
      "showWelcomeModal": "false",
      "type": "",
      "headerLayout": "CENTER",
-     "appearance": "default"
+     "appearance": "default",
+     "appTabUnderlineColorDarkMode": "",
+     "appTabUnderlineColorLightMode": ""
     },
     "text": {
      "bracketChampionPickPhrase": "Congrats! Your Pick To Be The National Champ Is: <% championPickName %>",
@@ -3995,8 +4091,8 @@
     "hoursBeforeFirstPropLockGameStart": 8,
     "hoursBeforeFirstPropLockPeriodStart": 8,
     "lastUpdateInfo": {
-     "clientAddress": "10.75.92.105",
-     "date": 1793807637467,
+     "clientAddress": "10.164.47.252",
+     "date": 1797603368885,
      "platform": "chui-admin",
      "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
     },
@@ -4013,6 +4109,12 @@
        "enabled": true,
        "hoursOffset": 2,
        "subject": "Play CFP Bracket Challenge!"
+      },
+      {
+       "body": "Who you got: Georgia or the field? Brackets lock tonight - get yours in!",
+       "enabled": true,
+       "hoursOffset": 8,
+       "subject": "Play CFP Bracket Challenge"
       }
      ],
      "enabled": true,
@@ -4140,8 +4242,8 @@
    "id": 292,
    "key": "college-football-playoff-challenge-2026",
    "lastUpdateInfo": {
-    "clientAddress": "10.75.92.111",
-    "date": 1796750543205,
+    "clientAddress": "10.164.47.252",
+    "date": 1797603368885,
     "platform": "chui-admin",
     "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
    },
@@ -4231,6 +4333,46 @@
       "sendInProgress": false,
       "sentDate": 1796667021867,
       "type": "LAUNCH"
+     },
+     {
+      "numberSent": 84078,
+      "propositionId": null,
+      "scoringPeriodId": 1,
+      "sendInProgress": false,
+      "sentDate": 1797613252975,
+      "type": "REMINDER_PUSH"
+     },
+     {
+      "numberSent": 1824327,
+      "propositionId": null,
+      "scoringPeriodId": 8,
+      "sendInProgress": false,
+      "sentDate": 1797614748990,
+      "type": "LAUNCH_PUSH"
+     },
+     {
+      "numberSent": 83980,
+      "propositionId": null,
+      "scoringPeriodId": 1,
+      "sendInProgress": false,
+      "sentDate": 1797613336743,
+      "type": "REMINDER"
+     },
+     {
+      "numberSent": 1848167,
+      "propositionId": null,
+      "scoringPeriodId": 8,
+      "sendInProgress": false,
+      "sentDate": 1797616740404,
+      "type": "LAUNCH"
+     },
+     {
+      "numberSent": 0,
+      "propositionId": null,
+      "scoringPeriodId": 2,
+      "sendInProgress": true,
+      "sentDate": null,
+      "type": "LAUNCH_PUSH"
      }
     ]
    },
@@ -4333,9 +4475,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 4153,
+         "count": 5409,
          "outcomeId": "8fe9f841-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.00466008741170464,
+         "percentage": 0.004583401122590092,
          "scoringFormatId": 5
         }
        ],
@@ -4412,9 +4554,9 @@
        "additionalInfo": "10-3",
        "choiceCounters": [
         {
-         "count": 65880,
+         "count": 91361,
          "outcomeId": "8fe9f842-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.07392404495138495,
+         "percentage": 0.077416178584018,
          "scoringFormatId": 5
         }
        ],
@@ -4490,9 +4632,9 @@
        "abbrev": "WAKE",
        "choiceCounters": [
         {
-         "count": 53486,
+         "count": 65772,
          "outcomeId": "8fe9f843-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.060016719311927376,
+         "percentage": 0.055732937444073864,
          "scoringFormatId": 5
         }
        ],
@@ -4569,9 +4711,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 34663,
+         "count": 45691,
          "outcomeId": "8fe9f844-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.03889540331132144,
+         "percentage": 0.03871698663195857,
          "scoringFormatId": 5
         }
        ],
@@ -4648,9 +4790,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 12196,
+         "count": 16327,
          "outcomeId": "8fe9f845-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.013685149548073632,
+         "percentage": 0.013834939938718512,
          "scoringFormatId": 5
         }
        ],
@@ -4726,9 +4868,9 @@
        "abbrev": "UGA",
        "choiceCounters": [
         {
-         "count": 720807,
+         "count": 955568,
          "outcomeId": "8fe9f846-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.808818595465588,
+         "percentage": 0.809715556278641,
          "scoringFormatId": 5
         }
        ],
@@ -4903,9 +5045,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 20820,
+         "count": 26681,
          "outcomeId": "8fea4661-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.023362152639463188,
+         "percentage": 0.02260856449469888,
          "scoringFormatId": 5
         }
        ],
@@ -4982,9 +5124,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 78684,
+         "count": 102920,
          "outcomeId": "8fea4662-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.08829143219421333,
+         "percentage": 0.08721087881992462,
          "scoringFormatId": 5
         }
        ],
@@ -5060,9 +5202,9 @@
        "abbrev": "ND",
        "choiceCounters": [
         {
-         "count": 381131,
+         "count": 511847,
          "outcomeId": "8fea4663-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.4276676559861308,
+         "percentage": 0.43372159630141816,
          "scoringFormatId": 5
         }
        ],
@@ -5139,9 +5281,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 23994,
+         "count": 28379,
          "outcomeId": "8fea4664-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.026923702710436103,
+         "percentage": 0.02404739146939993,
          "scoringFormatId": 5
         }
        ],
@@ -5218,9 +5360,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 122027,
+         "count": 164578,
          "outcomeId": "8fea4665-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.13692667627933594,
+         "percentage": 0.13945775373518804,
          "scoringFormatId": 5
         }
        ],
@@ -5296,9 +5438,9 @@
        "abbrev": "UTAH",
        "choiceCounters": [
         {
-         "count": 264529,
+         "count": 345723,
          "outcomeId": "8fea4666-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.2968283801904206,
+         "percentage": 0.29295381517937036,
          "scoringFormatId": 5
         }
        ],
@@ -5466,10 +5608,10 @@
     "automationScoringPeriodOffset": 0,
     "geolocationMetricsEnabled": false,
     "lastUpdateInfo": {
-     "clientAddress": "10.164.43.27",
-     "date": 1796743461205,
+     "clientAddress": "10.164.115.163",
+     "date": 1797450936428,
      "platform": "chui-admin",
-     "source": "{969DDFA7-B575-4017-966C-ED83EC3EDF37}"
+     "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
     },
     "lockType": "FIRST_PROP",
     "picksPerPropByPeriod": {
@@ -5514,7 +5656,7 @@
       "SMART"
      ]
     },
-    "supportsFansOfGroups": false,
+    "supportsFansOfGroups": true,
     "supportsGroups": true,
     "supportsLeaderboard": true,
     "teamsPerRegion": 12
@@ -5567,7 +5709,9 @@
      "showWelcomeModal": "false",
      "type": "",
      "headerLayout": "CENTER",
-     "appearance": "default"
+     "appearance": "default",
+     "appTabUnderlineColorDarkMode": "",
+     "appTabUnderlineColorLightMode": ""
     },
     "text": {
      "bracketChampionPickPhrase": "Congrats! Your Pick To Be The National Champ Is: <% championPickName %>",
@@ -5691,8 +5835,8 @@
     "hoursBeforeFirstPropLockGameStart": 8,
     "hoursBeforeFirstPropLockPeriodStart": 8,
     "lastUpdateInfo": {
-     "clientAddress": "10.75.92.105",
-     "date": 1793807637467,
+     "clientAddress": "10.164.47.252",
+     "date": 1797603368885,
      "platform": "chui-admin",
      "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
     },
@@ -5709,6 +5853,12 @@
        "enabled": true,
        "hoursOffset": 2,
        "subject": "Play CFP Bracket Challenge!"
+      },
+      {
+       "body": "Who you got: Georgia or the field? Brackets lock tonight - get yours in!",
+       "enabled": true,
+       "hoursOffset": 8,
+       "subject": "Play CFP Bracket Challenge"
       }
      ],
      "enabled": true,
@@ -5836,8 +5986,8 @@
    "id": 292,
    "key": "college-football-playoff-challenge-2026",
    "lastUpdateInfo": {
-    "clientAddress": "10.75.92.111",
-    "date": 1796750543205,
+    "clientAddress": "10.164.47.252",
+    "date": 1797603368885,
     "platform": "chui-admin",
     "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
    },
@@ -5927,6 +6077,46 @@
       "sendInProgress": false,
       "sentDate": 1796667021867,
       "type": "LAUNCH"
+     },
+     {
+      "numberSent": 84078,
+      "propositionId": null,
+      "scoringPeriodId": 1,
+      "sendInProgress": false,
+      "sentDate": 1797613252975,
+      "type": "REMINDER_PUSH"
+     },
+     {
+      "numberSent": 1824327,
+      "propositionId": null,
+      "scoringPeriodId": 8,
+      "sendInProgress": false,
+      "sentDate": 1797614748990,
+      "type": "LAUNCH_PUSH"
+     },
+     {
+      "numberSent": 83980,
+      "propositionId": null,
+      "scoringPeriodId": 1,
+      "sendInProgress": false,
+      "sentDate": 1797613336743,
+      "type": "REMINDER"
+     },
+     {
+      "numberSent": 1848167,
+      "propositionId": null,
+      "scoringPeriodId": 8,
+      "sendInProgress": false,
+      "sentDate": 1797616740404,
+      "type": "LAUNCH"
+     },
+     {
+      "numberSent": 0,
+      "propositionId": null,
+      "scoringPeriodId": 2,
+      "sendInProgress": true,
+      "sentDate": null,
+      "type": "LAUNCH_PUSH"
      }
     ]
    },
@@ -6016,9 +6206,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 2822,
+         "count": 3661,
          "outcomeId": "8fea9481-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.003166570352957018,
+         "percentage": 0.0031022058624149244,
          "scoringFormatId": 5
         }
        ],
@@ -6095,9 +6285,9 @@
        "additionalInfo": "10-3",
        "choiceCounters": [
         {
-         "count": 39151,
+         "count": 54641,
          "outcomeId": "8fea9482-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.04393139471602417,
+         "percentage": 0.0463009097318257,
          "scoringFormatId": 5
         }
        ],
@@ -6173,9 +6363,9 @@
        "abbrev": "WAKE",
        "choiceCounters": [
         {
-         "count": 24301,
+         "count": 29755,
          "outcomeId": "8fea9483-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.02726818786222838,
+         "percentage": 0.025213366685647658,
          "scoringFormatId": 5
         }
        ],
@@ -6252,9 +6442,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 18851,
+         "count": 24972,
          "outcomeId": "8fea9484-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.021152734841811745,
+         "percentage": 0.021160416497193524,
          "scoringFormatId": 5
         }
        ],
@@ -6331,9 +6521,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 8026,
+         "count": 10812,
          "outcomeId": "8fea9485-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.009005986411351178,
+         "percentage": 0.00916171805092329,
          "scoringFormatId": 5
         }
        ],
@@ -6409,9 +6599,9 @@
        "abbrev": "UGA",
        "choiceCounters": [
         {
-         "count": 537066,
+         "count": 709166,
          "outcomeId": "8fea9486-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.602642548965703,
+         "percentage": 0.6009229507307682,
          "scoringFormatId": 5
         }
        ],
@@ -6488,9 +6678,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 8767,
+         "count": 11485,
          "outcomeId": "8fea9487-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.009837463601833513,
+         "percentage": 0.009731995173404919,
          "scoringFormatId": 5
         }
        ],
@@ -6567,9 +6757,9 @@
        "additionalInfo": "10-2",
        "choiceCounters": [
         {
-         "count": 20601,
+         "count": 27510,
          "outcomeId": "8fea9488-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.023116412417174884,
+         "percentage": 0.023311030667859757,
          "scoringFormatId": 5
         }
        ],
@@ -6645,9 +6835,9 @@
        "abbrev": "ND",
        "choiceCounters": [
         {
-         "count": 112033,
+         "count": 151260,
          "outcomeId": "8fea9489-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.12571239417180496,
+         "percentage": 0.12817253721630195,
          "scoringFormatId": 5
         }
        ],
@@ -6724,9 +6914,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 6648,
+         "count": 8247,
          "outcomeId": "8fea948a-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.0074597305834366604,
+         "percentage": 0.006988225006101033,
          "scoringFormatId": 5
         }
        ],
@@ -6803,9 +6993,9 @@
        "additionalInfo": "11-2",
        "choiceCounters": [
         {
-         "count": 32403,
+         "count": 44131,
          "outcomeId": "8fea948b-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.0363594539854239,
+         "percentage": 0.03739509612516608,
          "scoringFormatId": 5
         }
        ],
@@ -6881,9 +7071,9 @@
        "abbrev": "UTAH",
        "choiceCounters": [
         {
-         "count": 80516,
+         "count": 104488,
          "outcomeId": "8fea948c-d7af-11f1-9679-97d0b83c1337",
-         "percentage": 0.09034712209025061,
+         "percentage": 0.08853954825239296,
          "scoringFormatId": 5
         }
        ],
@@ -7050,10 +7240,10 @@
     "automationScoringPeriodOffset": 0,
     "geolocationMetricsEnabled": false,
     "lastUpdateInfo": {
-     "clientAddress": "10.164.43.27",
-     "date": 1796743461205,
+     "clientAddress": "10.164.115.163",
+     "date": 1797450936428,
      "platform": "chui-admin",
-     "source": "{969DDFA7-B575-4017-966C-ED83EC3EDF37}"
+     "source": "{54D92334-E22C-46AF-9923-34E22CA6AFC9}"
     },
     "lockType": "FIRST_PROP",
     "picksPerPropByPeriod": {
@@ -7098,7 +7288,7 @@
       "SMART"
      ]
     },
-    "supportsFansOfGroups": false,
+    "supportsFansOfGroups": true,
     "supportsGroups": true,
     "supportsLeaderboard": true,
     "teamsPerRegion": 12
@@ -7151,7 +7341,9 @@
      "showWelcomeModal": "false",
      "type": "",
      "headerLayout": "CENTER",
-     "appearance": "default"
+     "appearance": "default",
+     "appTabUnderlineColorDarkMode": "",
+     "appTabUnderlineColorLightMode": ""
     },
     "text": {
      "bracketChampionPickPhrase": "Congrats! Your Pick To Be The National Champ Is: <% championPickName %>",

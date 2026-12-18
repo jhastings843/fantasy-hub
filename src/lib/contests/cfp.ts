@@ -34,6 +34,6 @@ export const JLCS_CFP_2026: ContestConfig = {
   scoring: DEFAULT_DOUBLING_SCORING,
   tiebreaker: CFP_TIEBREAKER,
   jlcs: { event: 1, major: false },
-  // ESPN group count, Dec 18 noon ET: 98 entries (87 finished). Was a 300 guess.
-  defaultFieldSize: 98,
+  // ESPN group count, Dec 18 6 PM ET: 104 entries (98 finished). Was a 300 guess.
+  defaultFieldSize: 104,
 };

@@ -24,7 +24,7 @@ describe("optimizeContest on the fixture", () => {
       expect(c.champion.id).toBe(c.picks.F);
       const m = c.metrics;
       expect(m.pFirst).toBeLessThanOrEqual(m.pTop10 + 1e-12);
-      // top 10 places fit inside the top 10% only when the field is 100+ (98 since Dec 18).
+      // top 10 places fit inside the top 10% only when the field is 100+ (was 98 on Dec 18).
       if (r.fieldSize >= 100) expect(m.pTop10).toBeLessThanOrEqual(m.pTop10pct + 1e-12);
       expect(m.pTop10pct).toBeLessThanOrEqual(m.pTop25pct + 1e-12);
       expect(m.dist.reduce((a, d) => a + d.p, 0)).toBeCloseTo(1, 6);

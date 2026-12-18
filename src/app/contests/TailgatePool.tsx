@@ -108,7 +108,7 @@ export default function TailgatePool({ run, stale, config, data }: { run: Tailga
               <div className="flex items-center gap-2">
                 <span className="text-hh-muted">$</span>
                 <input id="tailgate-pot" type="number" inputMode="numeric" min={50} max={5000} value={potText} onChange={(e) => setPotText(e.target.value)} className={c.input} />
-                <span className="text-[12.5px] text-hh-muted">{si === 0 ? "All 19 pay." : "Unfinished 4 out."} A 2nd entry adds ${extra}.</span>
+                <span className="text-[12.5px] text-hh-muted">{si === 0 ? "All 19 pay." : "Wyatt and Devin out."} A 2nd entry adds ${extra}.</span>
               </div>
             </div>
           </div>

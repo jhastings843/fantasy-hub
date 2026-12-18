@@ -63,7 +63,7 @@
       "name": "Indiana",
       "abbr": "IU",
       "seed": 9,
-      "rating": 28.6,
+      "rating": 28.7,
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/84.png"
     },
     {
@@ -71,7 +71,7 @@
       "name": "BYU",
       "abbr": "BYU",
       "seed": 8,
-      "rating": 24.7,
+      "rating": 24.6,
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/252.png"
     },
     {
@@ -108,7 +108,7 @@
         "252",
         "84"
       ],
-      "marketTotal": 44.5,
+      "marketTotal": 44.25,
       "winner": null
     },
     {
@@ -130,7 +130,7 @@
         "2390",
         "2641"
       ],
-      "marketTotal": 63,
+      "marketTotal": 62.75,
       "winner": null
     },
     {
@@ -240,100 +240,100 @@
     {
       "a": "2390",
       "b": "2641",
-      "pA": 0.6803,
-      "source": "80% market (ESPN/DraftKings ML, ESPN/DraftKings spread, Odds API draftkings ML, Odds API draftkings spread, Odds API fanduel ML, Odds API fanduel spread, Odds API betmgm ML, Odds API betmgm spread; ML no-vig 0.727, spread -7.375 implies 0.663) + 20% our model 0.622; ESPN predictor 0.731 (not blended)"
+      "pA": 0.6831,
+      "source": "80% market (ESPN/DraftKings ML, ESPN/DraftKings spread, Odds API draftkings ML, Odds API draftkings spread, Odds API fanduel ML, Odds API fanduel spread, Odds API betmgm ML, Odds API betmgm spread; ML no-vig 0.731, spread -7.5 implies 0.666) + 20% our model 0.622; ESPN predictor 0.731 (not blended)"
     },
     {
       "a": "252",
       "b": "84",
-      "pA": 0.4874,
-      "source": "80% market (ESPN/DraftKings ML, ESPN/DraftKings spread, Odds API fanduel ML, Odds API fanduel spread, Odds API draftkings ML, Odds API draftkings spread, Odds API betmgm ML, Odds API betmgm spread; ML no-vig 0.495, spread 1.375 implies 0.469) + 20% our model 0.510; ESPN predictor 0.516 (not blended)"
+      "pA": 0.497,
+      "source": "80% market (ESPN/DraftKings ML, ESPN/DraftKings spread, Odds API fanduel ML, Odds API fanduel spread, Odds API draftkings ML, Odds API draftkings spread, Odds API betmgm ML, Odds API betmgm spread; ML no-vig 0.502, spread 0.625 implies 0.486) + 20% our model 0.510; ESPN predictor 0.516 (not blended)"
     }
   ],
   "public": {
     "source": "espn",
-    "fetchedAt": "2026-12-18T16:50:34.104Z",
-    "entries": 1064517,
+    "fetchedAt": "2026-12-18T23:08:18.124Z",
+    "entries": 1180128,
     "champion": {
-      "61": 0.6004,
-      "68": 0.0032,
-      "84": 0.0211,
-      "87": 0.1277,
-      "154": 0.026,
-      "251": 0.0458,
-      "252": 0.0091,
-      "254": 0.0893,
-      "2294": 0.0098,
-      "2390": 0.0373,
-      "2633": 0.0232,
-      "2641": 0.0071
+      "61": 0.6009,
+      "68": 0.0031,
+      "84": 0.0212,
+      "87": 0.1282,
+      "154": 0.0252,
+      "251": 0.0463,
+      "252": 0.0092,
+      "254": 0.0885,
+      "2294": 0.0097,
+      "2390": 0.0374,
+      "2633": 0.0233,
+      "2641": 0.007
     },
     "byGame": {
       "R1-5v12": {
-        "68": 0.0715,
-        "251": 0.9285
+        "68": 0.071,
+        "251": 0.929
       },
       "R1-6v11": {
-        "2294": 0.2729,
-        "2633": 0.7271
+        "2294": 0.2734,
+        "2633": 0.7266
       },
       "R1-8v9": {
-        "84": 0.6554,
-        "252": 0.3446
+        "84": 0.6532,
+        "252": 0.3468
       },
       "R1-7v10": {
-        "2390": 0.7419,
-        "2641": 0.2581
+        "2390": 0.7447,
+        "2641": 0.2553
       },
       "QF-1": {
-        "61": 0.9166,
-        "84": 0.0614,
+        "61": 0.9167,
+        "84": 0.0613,
         "252": 0.022
       },
       "QF-3": {
-        "87": 0.7288,
-        "2294": 0.064,
-        "2633": 0.2072
+        "87": 0.7301,
+        "2294": 0.0633,
+        "2633": 0.2067
       },
       "QF-2": {
-        "254": 0.5847,
-        "2390": 0.3283,
-        "2641": 0.087
+        "254": 0.5842,
+        "2390": 0.3307,
+        "2641": 0.085
       },
       "QF-4": {
         "68": 0.0157,
-        "154": 0.443,
-        "251": 0.5413
+        "154": 0.4358,
+        "251": 0.5485
       },
       "SF-1": {
-        "61": 0.809,
-        "68": 0.0047,
+        "61": 0.8097,
+        "68": 0.0046,
         "84": 0.0387,
-        "154": 0.0573,
-        "251": 0.0766,
+        "154": 0.0557,
+        "251": 0.0774,
         "252": 0.0138
       },
       "SF-2": {
-        "87": 0.4317,
-        "254": 0.2944,
-        "2294": 0.0229,
-        "2390": 0.1391,
-        "2633": 0.0873,
-        "2641": 0.0246
+        "87": 0.4337,
+        "254": 0.293,
+        "2294": 0.0226,
+        "2390": 0.1395,
+        "2633": 0.0872,
+        "2641": 0.024
       },
       "F": {
-        "61": 0.6004,
-        "68": 0.0032,
-        "84": 0.0211,
-        "87": 0.1277,
-        "154": 0.026,
-        "251": 0.0458,
-        "252": 0.0091,
-        "254": 0.0893,
-        "2294": 0.0098,
-        "2390": 0.0373,
-        "2633": 0.0232,
-        "2641": 0.0071
+        "61": 0.6009,
+        "68": 0.0031,
+        "84": 0.0212,
+        "87": 0.1282,
+        "154": 0.0252,
+        "251": 0.0463,
+        "252": 0.0092,
+        "254": 0.0885,
+        "2294": 0.0097,
+        "2390": 0.0374,
+        "2633": 0.0233,
+        "2641": 0.007
       }
     }
   },
@@ -350,12 +350,12 @@
     "source": "https://gambit-api.fantasy.espn.com/apis/v1/challenges/college-football-playoff-challenge-2026 defaultGroupSettings.scoringSettings.propPointsByPeriod (scoringFormatId 5, the config ESPN scores with; custom group point edits are disabled: allowCustomPointsByPeriod=false). Not read off a prose rules page."
   },
   "tiebreaker": {
-    "mean": 552.9,
+    "mean": 551.6,
     "sd": 46.4,
     "perGame": [
       {
         "slot": "R1-8v9",
-        "total": 44.5,
+        "total": 44.3,
         "source": "market total (ESPN/DraftKings + Odds API books)"
       },
       {
@@ -365,7 +365,7 @@
       },
       {
         "slot": "R1-7v10",
-        "total": 63,
+        "total": 62.8,
         "source": "market total (ESPN/DraftKings + Odds API books)"
       },
       {
@@ -375,38 +375,38 @@
       },
       {
         "slot": "QF-1",
-        "total": 47,
-        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.970 to the posted first-round totals"
+        "total": 46.9,
+        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.967 to the posted first-round totals"
       },
       {
         "slot": "QF-4",
-        "total": 50.7,
-        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.970 to the posted first-round totals"
+        "total": 50.6,
+        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.967 to the posted first-round totals"
       },
       {
         "slot": "QF-2",
-        "total": 60.4,
-        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.970 to the posted first-round totals"
+        "total": 60.2,
+        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.967 to the posted first-round totals"
       },
       {
         "slot": "QF-3",
-        "total": 45.8,
-        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.970 to the posted first-round totals"
+        "total": 45.6,
+        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.967 to the posted first-round totals"
       },
       {
         "slot": "SF-1",
-        "total": 48.9,
-        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.970 to the posted first-round totals"
+        "total": 48.8,
+        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.967 to the posted first-round totals"
       },
       {
         "slot": "SF-2",
-        "total": 53.8,
-        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.970 to the posted first-round totals"
+        "total": 53.7,
+        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.967 to the posted first-round totals"
       },
       {
         "slot": "F",
-        "total": 50.8,
-        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.970 to the posted first-round totals"
+        "total": 50.7,
+        "source": "our model points ratings, reach-weighted over possible matchups, scaled x0.967 to the posted first-round totals"
       }
     ],
     "source": "Sum of 11 expected game totals; SD = sqrt(11) x 14 (14 points per game is Lane 0's estimate, not measured; games treated as independent)."
@@ -416,42 +416,42 @@
     {
       "label": "ESPN gambit challenge API, scoring period 1",
       "url": "https://gambit-api.fantasy.espn.com/apis/v1/challenges/college-football-playoff-challenge-2026?scoringPeriodId=1",
-      "fetchedAt": "2026-12-18T16:50:34.296Z"
+      "fetchedAt": "2026-12-18T23:08:18.347Z"
     },
     {
       "label": "ESPN gambit challenge API, scoring period 2",
       "url": "https://gambit-api.fantasy.espn.com/apis/v1/challenges/college-football-playoff-challenge-2026?scoringPeriodId=2",
-      "fetchedAt": "2026-12-18T16:50:34.362Z"
+      "fetchedAt": "2026-12-18T23:08:18.418Z"
     },
     {
       "label": "ESPN gambit challenge API, scoring period 3",
       "url": "https://gambit-api.fantasy.espn.com/apis/v1/challenges/college-football-playoff-challenge-2026?scoringPeriodId=3",
-      "fetchedAt": "2026-12-18T16:50:34.419Z"
+      "fetchedAt": "2026-12-18T23:08:18.490Z"
     },
     {
       "label": "ESPN gambit challenge API, scoring period 4",
       "url": "https://gambit-api.fantasy.espn.com/apis/v1/challenges/college-football-playoff-challenge-2026?scoringPeriodId=4",
-      "fetchedAt": "2026-12-18T16:50:34.478Z"
+      "fetchedAt": "2026-12-18T23:08:18.561Z"
     },
     {
       "label": "ESPN smartdata matchup win probabilities",
       "url": "https://gambit-processor-smartdata-prod-us-east-1.s3.us-east-1.amazonaws.com/smartdata/292.json",
-      "fetchedAt": "2026-12-18T16:50:34.637Z"
+      "fetchedAt": "2026-12-18T23:08:18.752Z"
     },
     {
       "label": "ESPN college football scoreboard 20261218",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261218&groups=80&limit=100",
-      "fetchedAt": "2026-12-18T16:50:34.756Z"
+      "fetchedAt": "2026-12-18T23:08:18.941Z"
     },
     {
       "label": "ESPN college football scoreboard 20261219",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261219&groups=80&limit=100",
-      "fetchedAt": "2026-12-18T16:50:34.798Z"
+      "fetchedAt": "2026-12-18T23:08:19.002Z"
     },
     {
       "label": "ESPN FBS finals 2025-2026 feeding our CFB model (1836 games)",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard",
-      "fetchedAt": "2026-12-18T16:50:35.793Z"
+      "fetchedAt": "2026-12-18T23:08:20.676Z"
     },
     {
       "label": "The Odds API /sports/americanfootball_ncaaf/odds (cached read)",
@@ -462,16 +462,16 @@
       "fetchedAt": "2026-12-16T15:36:04.311Z"
     }
   ],
-  "fetchedAt": "2026-12-18T16:50:34.104Z",
+  "fetchedAt": "2026-12-18T23:08:18.124Z",
   "notes": [
     "Win chances. First round (matchups): 80% market + 20% our CFB model. Market = 50% no-vig moneyline + 50% spread-implied (normal, sigma 17.5). Why: closing lines beat any rating model in CFB and these are priced, so the model is a small tiebreak, kept for its home-field and rating context. Weights are judgment, not fit.",
     "Ratings (points over average FBS team) = mean neutral-field margin of our CFB model against every FBS team it has seen (ESPN finals 2025-2026). Final rating = 0% model + 100% a rating calibrated so the engine's title odds match de-vigged title futures (damped, capped at 15 points per team). Why: futures carry injury and bracket news the model cannot see, but have longshot bias and vig. Weights are judgment.",
-    "Title chance sanity check (engine on model-only ratings vs futures de-vigged, renormalized to the 12; then the blend used): BOIS model 0.0% / futures 0.1% / final 0.1%; TEX model 3.8% / futures 10.0% / final 10.1%; UGA model 43.3% / futures 41.1% / final 41.8%; IOWA model 2.6% / futures 1.9% / final 1.9%; TENN model 2.9% / futures 4.0% / final 3.8%; ND model 14.1% / futures 20.1% / final 19.5%; WAKE model 17.8% / futures 4.7% / final 5.0%; IU model 1.4% / futures 3.0% / final 2.9%; BYU model 0.9% / futures 1.4% / final 1.4%; TTU model 1.5% / futures 1.3% / final 1.3%; MIA model 5.1% / futures 7.9% / final 7.7%; UTAH model 6.6% / futures 4.6% / final 4.5%.",
+    "Title chance sanity check (engine on model-only ratings vs futures de-vigged, renormalized to the 12; then the blend used): BOIS model 0.0% / futures 0.1% / final 0.1%; TEX model 3.8% / futures 10.0% / final 10.1%; UGA model 43.3% / futures 41.1% / final 41.9%; IOWA model 2.6% / futures 1.9% / final 1.9%; TENN model 2.9% / futures 4.0% / final 3.8%; ND model 14.1% / futures 20.1% / final 19.4%; WAKE model 17.8% / futures 4.7% / final 5.0%; IU model 1.4% / futures 3.0% / final 2.9%; BYU model 0.9% / futures 1.4% / final 1.4%; TTU model 1.5% / futures 1.3% / final 1.3%; MIA model 5.1% / futures 7.9% / final 7.7%; UTAH model 6.6% / futures 4.6% / final 4.5%.",
     "Rounds after the first use ratings only (rating gap, neutral site); the first round also uses the host edge 2.5.",
     "Jingles' picks: none. No CFP bracket or CFP game picks in his emails or feed through Dec 16 (latest: JLCS intro Dec 15, NFL, Army-Navy, conference championships Dec 5). Not invented.",
     "Odds API not read",
     "ESPN tiebreaker question (verbatim): \"How many points will be scored in the 2026-2027 College Football Playoff? (11 games)\" ESPN's API does not state whether closest-over-or-under or closest-without-going-over decides it; contests config assumes \"closest\", unconfirmed.",
-    "Public shares: ESPN gambit choiceCounters, 2026-12-18T16:50:34.104Z. 1,064,517 brackets (sum of title-pick counts). byGame[slot][team] = share of brackets picking that team to win that game; champion = byGame.F. Champion shares sum 1.0000. Raw counts in data/contests/raw/espn-gambit-college-football-playoff-challenge-2026.json.",
+    "Public shares: ESPN gambit choiceCounters, 2026-12-18T23:08:18.124Z. 1,180,128 brackets (sum of title-pick counts). byGame[slot][team] = share of brackets picking that team to win that game; champion = byGame.F. Champion shares sum 1.0000. Raw counts in data/contests/raw/espn-gambit-college-football-playoff-challenge-2026.json.",
     "ESPN allows 2 brackets per account; challenge has 46661 groups."
   ]
 }
