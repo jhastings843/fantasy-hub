@@ -5,6 +5,7 @@
   "status": "2026-12-08: Chopped in week 13 (4th of 16). FAAB email now stops once our team is chopped; a season review builds itself once (page /l/[id]/season + one email) and carries any bidding rule that held up into next season.",
   "status_detail": "Multi-league fantasy football tools. Every tool lives under /l/[leagueId] with leagues auto-discovered from Sleeper and format detected from settings.type (including type 3, which is Sleeper's undocumented guillotine code). Four live leagues: Dah Dynasty League (dynasty, in season), 2026 Half PPR (redraft, drafts Sep 7), Sunday Scaries #2 (redraft, full PPR, in season), and Dah Chopped League (guillotine, 16 teams, $1000 FAAB, still pre-draft). Guillotine leagues get a weekly FAAB advisor at /l/[id]/faab, /api/faab and a Tuesday email. Written playbooks with sources at /strategy. His rankings moved off Substack to the FantasyPros platform on 2026-09-17 and are read from there by week rather than by post, per scoring, so each league finally reads a list in its own scoring. SURVIVOR is a live recommendation engine at /survivor and /api/survivor: no-vig moneylines from ESPN, real public pick percentages from Yahoo, first-place equity scoring and a season-long Hungarian assignment for future value. TWO POOLS now, 500 entries and 30, tracked apart: separate burned teams, separate logged distributions, separate chalk factors, one shared data pull. Switcher on the page, ?pool=<id>|all on the API, one labelled card per pool in the Thursday email. Each pool carries a POSTURE, computed from expected entries alive at week 18, which breaks ties toward safety in a pool that will thin to one entry and toward leverage in one that will split. Week 1 live: 500 pool takes JAX, 30 pool takes LAC. A PULSE now keeps it current: /api/pulse called every fifteen minutes by GitHub Actions, tiered by the Eastern clock (live gameday, hourly, overnight), plus five scheduled emails through one shell and a Sunday 11:45 exception alarm that stays silent when nothing is wrong.",
   "next_steps": [
+    "Luck bar (tracking only): after 6 more weeks or 100+ forward bets per lane, compare forward units of slices/cuts that clear the luck bar vs those that only clear t 1.96; propose the higher bar to Jack only if the second group goes negative",
     "JLCS: Jack enters CFP bracket before Dec 18 8 PM ET; rerun scripts/contests-cfp.mts the morning of Dec 18 for fresh public shares",
     "Dec 18 morning: rerun contests-cfp.mts then contests-tailgate.mts so both brackets use fresh public shares",
     "JLCS Event #2 NFL Playoffs (Major) once Jingles posts the format",
@@ -28,7 +29,8 @@
     "Lotto cap sweep around Nov 20",
     "Confirm League sync (early/late) rows on /status record a time",
     "/models speed: cache slow loaders",
-    "Grade Harris bowl picks: the tracker grades from core.finals, which only holds regular-season weeks, so week 16 bowl results won't grade until finals read ESPN postseason too."
+    "Grade Harris bowl picks: the tracker grades from core.finals, which only holds regular-season weeks, so week 16 bowl results won't grade until finals read ESPN postseason too.",
+    "Contests: replace the hard 1-SE flip for Recommended with a near-tie band (ND/TEX flipped 104 -> 105 on Dec 18)"
   ],
   "blockers": [],
   "last_worked": "2026-12-18",
@@ -392,7 +394,8 @@
     "2026-12-05: Money page: Phil Polymarket links fixed (/market/), new Popular board panel on Phil and Gus tabs (takes from trade-bot popular_takes.py, weekly).",
     "2026-12-09: Board meeting (Claude, Astra, Grok). Picks timing shadow (285b45a): Sam's side at first read beats close +0.43 NFL / +0.17 CFB vs ~+0.05 on game day, but records lose (NFL 57-69). Satellite closed-status type fixed. Minutes: https://claude.ai/artifact/5oQmZqU3hmA7FiuQpHNuNf",
     "2026-12-16: Harris feed failed every pulse in bowl week (his Week 16 = ESPN postseason week 1; no regular week 16). gamesFor now falls back to ESPN's board (collegeWeekGames), TBD playoff rows skipped. 511270c, deployed; live read verified, 0 problems.",
-    "2026-12-18: CFP brackets locked in as-is (BYU over IU in both). Real pool sizes (JLCS 104, tailgate 19), IU/BYU check script, Jingles IU play noted on /contests."
+    "2026-12-18: CFP brackets locked in as-is (BYU over IU in both). Real pool sizes (JLCS 104, tailgate 19), IU/BYU check script, Jingles IU play noted on /contests.",
+    "2026-12-18: luck bar on /learning (Bonferroni bar by tries per lane per season, stored t at promotion and keep); display only, no gate change. Built by Astra, reviewed and tested by Claude"
   ],
   "tags": [
     "personal",
