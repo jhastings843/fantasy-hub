@@ -401,7 +401,7 @@ function buildData(ratings: Map<string, number>, tb?: ContestData["tiebreaker"])
 let ratings = new Map(modelRating);
 let calibrationNote = "No title futures available: ratings are our model alone.";
 const champOdds = (data: ContestData) => {
-  const r = optimizeContest(JLCS_CFP_2026, data, { T: 4000, K: 40, fieldSize: 300 });
+  const r = optimizeContest(JLCS_CFP_2026, data, { T: 4000, K: 40, fieldSize: JLCS_CFP_2026.defaultFieldSize });
   return Object.fromEntries(r.odds.map((o) => [o.id, o.model[3]]));
 };
 if (futures) {
@@ -423,7 +423,7 @@ if (futures) {
 /* ------------------------------------------------------------ 7. tiebreaker */
 
 const preliminary = buildData(ratings);
-const pre = optimizeContest(JLCS_CFP_2026, preliminary, { T: 4000, K: 40, fieldSize: 300 });
+const pre = optimizeContest(JLCS_CFP_2026, preliminary, { T: 4000, K: 40, fieldSize: JLCS_CFP_2026.defaultFieldSize });
 // Reach probability of each team for each round from the engine's own odds.
 const reach = (tid: string, round: number) => {
   // odds.model[r] = chance the team wins its round-r game (a bye round is 0); reaching round r = winning round r-1.
@@ -481,10 +481,10 @@ console.log("\nSources:");
 for (const s of final.sources) console.log(`  ${s.label}${s.url ? ` <${s.url}>` : ""} @ ${s.fetchedAt ?? ""}`);
 
 // Done-check: one optimizer run on the written file.
-const res = optimizeContest(JLCS_CFP_2026, final, { objective: "best4", fieldSize: 300 });
+const res = optimizeContest(JLCS_CFP_2026, final, { objective: "best4", fieldSize: JLCS_CFP_2026.defaultFieldSize });
 const nm = (tid: string) => final.teams.find((t) => t.id === tid)!.abbr;
 const show = (c: typeof res.recommended) => `${c.label}: champion ${c.champion.abbr} (seed ${c.champion.seed}, model ${(c.champion.model * 100).toFixed(1)}% vs public ${(c.champion.pub * 100).toFixed(1)}%), exp pts ${c.metrics.expPoints.toFixed(1)}, P(1st) ${(c.metrics.pFirst * 100).toFixed(2)}%, P(top10) ${(c.metrics.pTop10 * 100).toFixed(1)}%`;
-console.log("\nOptimizer (best4, field 300):");
+console.log(`\nOptimizer (best4, field ${JLCS_CFP_2026.defaultFieldSize}):`);
 console.log("  recommended:", show(res.recommended));
 console.log("  picks:", Object.entries(res.recommended.picks).map(([s, t]) => `${s}=${nm(t)}`).join(" "));
 console.log("  alternates:\n   safe:", show(res.alternates.safe), "\n   balanced:", show(res.alternates.balanced), "\n   maxWin:", show(res.alternates.maxWin));

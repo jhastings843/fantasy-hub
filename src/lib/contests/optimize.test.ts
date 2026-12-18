@@ -24,7 +24,8 @@ describe("optimizeContest on the fixture", () => {
       expect(c.champion.id).toBe(c.picks.F);
       const m = c.metrics;
       expect(m.pFirst).toBeLessThanOrEqual(m.pTop10 + 1e-12);
-      expect(m.pTop10).toBeLessThanOrEqual(m.pTop10pct + 1e-12);
+      // top 10 places fit inside the top 10% only when the field is 100+ (98 since Dec 18).
+      if (r.fieldSize >= 100) expect(m.pTop10).toBeLessThanOrEqual(m.pTop10pct + 1e-12);
       expect(m.pTop10pct).toBeLessThanOrEqual(m.pTop25pct + 1e-12);
       expect(m.dist.reduce((a, d) => a + d.p, 0)).toBeCloseTo(1, 6);
       expect(m.expPoints).toBeGreaterThan(5);
@@ -33,10 +34,10 @@ describe("optimizeContest on the fixture", () => {
   });
 
   it("labels every estimate", () => {
-    expect(r.fieldSize).toBe(300);
+    expect(r.fieldSize).toBe(JLCS_CFP_2026.defaultFieldSize);
     expect(r.fieldSizeEstimated).toBe(true);
     expect(r.estimates.join(" ")).toMatch(/FIXTURE/);
-    expect(r.estimates.join(" ")).toMatch(/Field size 300 is an estimate/);
+    expect(r.estimates.join(" ")).toMatch(new RegExp(`Field size ${JLCS_CFP_2026.defaultFieldSize} is an estimate`));
     expect(r.estimates.join(" ")).toMatch(/Scoring is unverified/);
     expect(r.estimates.join(" ")).toMatch(/random public entry/);
     expect(r.tiebreaker.guess).toBe(572);
