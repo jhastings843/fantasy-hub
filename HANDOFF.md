@@ -1,3 +1,9 @@
+# 2026-12-18: CFP brackets final before lock (cb69677, c8c4505, f343595, pushed)
+- Pool sizes from ESPN groups: JLCS 104 at 6 PM (defaultFieldSize 104), tailgate 19 brackets / 14 people, scenarios all-in (nOpp 17, pot $410 + $15) and finished-only (nOpp 15, $360). Both of Jack's brackets matched the optimizer exactly at those sizes.
+- Jingles: 2u IU -1.5 (subscriber chat). scripts/contests-iu-byu.mts ran IU 49/52/55% x pool IU share: kept BYU in both brackets (JLCS P(1st) higher with BYU; tailgate BYU/BYU best in 7 of 9). DK had BYU -1.5.
+- ESPN group JSON has entryStats.pickCountsByProposition (champion counts only) before lock: useful for future events.
+- Tiebreaker = total points all 11 games; only matters in JLCS (1st Bracket 551). Tailgate has none.
+
 # 2026-12-16: Harris feed in bowl week (511270c, pushed, deployed)
 - Symptom: "Pulse harris-feed: problems 3 runs in a row" push; error "No college games on file for week 16".
 - Cause: his "Week 16" is bowl season. ESPN has no regular-season week 16 (Army-Navy closed week 15); bowls and the playoff sit in postseason week 1 (seasontype=3, 47 games). Our cfb core only has regular weeks, so gamesFor(16) was empty.
