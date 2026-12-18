@@ -52,6 +52,7 @@ export const TAILGATE_ASSUMPTIONS = [
   "Other entries are hidden until lock, so each is drawn from ESPN's national pick shares (about 890k brackets). Friends may lean more on Georgia than the nation; this is an estimate.",
   "Your current bracket: we can only see Georgia as champion, so we assume the rest is our most likely bracket with Georgia winning it.",
   "A tie for 2nd splits the $50 (the post doesn't say).",
+  "IU/BYU (Dec 18): Jingles played IU, so friends may lean IU. Run with IU 49% to 55% to win and 65% to 85% of the pool on IU: BYU in both brackets paid best in 7 of 9 cases and split IU/BYU in none; IU only wins out if it is 55% to win and the pool is under 75% IU (scripts/contests-iu-byu.mts).",
   "If every entry ties, there is no runner-up and the whole pot is split.",
   "The JLCS bracket is the one the page recommends at its default settings (104 entries, the ESPN group count at 6 PM Dec 18, ranked by best-4 points).",
   "Win chances are the same as JLCS: first round 80% posted lines and 20% our model, later rounds title futures (betting market) for later rounds. Our own model is left out of later rounds since Dec 16: it cannot see Wake Forest losing its head coach.",

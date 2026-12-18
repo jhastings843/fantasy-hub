@@ -467,7 +467,7 @@ notes.unshift(
   `Ratings (points over average FBS team) = mean neutral-field margin of our CFB model against every FBS team it has seen (ESPN finals ${SEASON - 1}-${SEASON}). ${futures ? `Final rating = ${Math.round(W_RATING_MODEL * 100)}% model + ${Math.round((1 - W_RATING_MODEL) * 100)}% a rating calibrated so the engine's title odds match de-vigged title futures (damped, capped at ${RATING_CAP} points per team). Why: futures carry injury and bracket news the model cannot see, but have longshot bias and vig. Weights are judgment.` : "No futures read, so no blend."}`,
   calibrationNote,
   `Rounds after the first use ratings only (rating gap, neutral site); the first round also uses the host edge ${homeEdge}.`,
-  "Jingles' picks: none. No CFP bracket or CFP game picks in his emails or feed through Dec 16 (latest: JLCS intro Dec 15, NFL, Army-Navy, conference championships Dec 5). Not invented.",
+  "Jingles' picks: 2u on Indiana -1.5 vs BYU (subscriber chat, Dec 18; Jack relayed it). His bracket itself is unknown. IU/BYU check (scripts/contests-iu-byu.mts, Dec 18 7 PM): DraftKings has BYU -1.5 (-115/-105), so IU's win chance was run at 49%, 52% and 55% (the last two are our estimates of his play's pull), with IU picked by 65% to 90% of each pool. JLCS, 105 entries, Jingles on IU: BYU gives the better chance of winning the event in every case (2.1% to 2.8% vs 2.0%); IU gives about 0.3 to 0.9 more average points. Event 1's winner gets the Finals spot, so BYU stays. $25 pool, 19 brackets, $425 pot: BYU in both brackets pays best unless IU is 55% to win and friends are under 75% on IU. Splitting one IU, one BYU was never better. No change.",
   usageNote,
 );
 const final: ContestData = { ...buildData(ratings, tiebreaker), notes };
