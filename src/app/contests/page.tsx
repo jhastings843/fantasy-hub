@@ -3,6 +3,8 @@ import { AlertTriangle } from "lucide-react";
 import { PageHead } from "@/components/hh/ui";
 import CfpBrackets from "./CfpBrackets";
 import NextLock from "./NextLock";
+import TrackPanel from "./TrackPanel";
+import { getTrack } from "./track-data";
 import { SeasonCard } from "./SeasonCard";
 import { TAILGATE_RUN_FILE } from "./tailgate-data";
 import { CFP_CONFIG, getCfpData } from "./data";
@@ -20,6 +22,7 @@ const asOf = (iso: string) =>
 export default async function ContestsPage() {
   const data = await getCfpData();
   const locksAt = data.locksAt;
+  const { track, error: trackError } = await getTrack();
 
   return (
     <main className="mx-auto w-full min-w-0 max-w-7xl break-words px-4 py-8 text-hh-ink sm:px-6 lg:px-8">
@@ -40,7 +43,13 @@ export default async function ContestsPage() {
           )}
         </div>
 
-        <NextLock locksAt={locksAt} fixture={!!data.fixture} />
+        {track ? <TrackPanel track={track} /> : <NextLock locksAt={locksAt} fixture={!!data.fixture} />}
+        {trackError && (
+          <p className="border-l-2 border-hh-gold bg-[var(--hh-gold-soft)] py-2 pl-3 text-sm text-hh-ink-2" role="status">
+            Live tracking could not read ESPN just now ({trackError}). Standings will be back on the next load.
+          </p>
+        )}
+        {track && <h2 className="font-display text-sm uppercase tracking-wide text-hh-muted">Before lock: the optimizer</h2>}
 
         <CfpBrackets config={CFP_CONFIG} data={data} tailgate={TAILGATE_RUN_FILE} stale={TAILGATE_RUN_FILE.dataFetchedAt !== data.fetchedAt} />
 
