@@ -1062,3 +1062,8 @@ Jack: still too many First Basket bets (fb:tip went live 11/18 at 0.25u and stak
 
 ## 2026-12-08: Portfolio header clocks (deployed f0b2660)
 - PortfolioView Clocks(): Closing prices as of (priceDate), Holdings from Fidelity file (holdingsFrom), Last review (snapshot.reviewedAt, new optional field set by stocks post.py), Pre-market check (page.tsx reads recentLines(400), first portfolio done line matching /pre-market/i; the premarket job never re-posts the snapshot), Page updated (asOf).
+
+## 2026-12-18 night (Claude)
+- Track mode live: data/contests/entries-cfp-2026.json is the locked field (8:03 PM snapshot). Lessons in data/contests/lessons-cfp-2026.json; add one per game as results land.
+- BYU 31 IU 21. Jack tied 1st in JLCS (35 of 106 had BYU) and the tailgate (8 of 18).
+- Next: remaining R1 games, then JLCS Event #2 (NFL playoffs).
