@@ -29,6 +29,8 @@ export interface Refinement {
   decidedAt?: string;
   /** Why it started, in a sentence with the numbers. */
   reason: string;
+  /** Latest evaluation while this trial is running, frozen on Keep. */
+  luck?: { season: number; trials: number; t: number };
   evidence: { before: Stats; after: Stats; beforeLabel: string };
 }
 
@@ -102,6 +104,8 @@ export interface RecordLike {
   history: Refinement[];
   declined: { key: string; until: string }[];
   lastKeepCheck?: string;
+  cutTrialsBySeason?: Record<number, number>;
+  evaluatedCuts?: { season: number; keys: string[] };
 }
 
 export const cutsKey = (cuts: Cut[]) => JSON.stringify(liveCuts(cuts).map((c) => JSON.stringify(c, Object.keys(c).sort())).sort());
@@ -135,6 +139,18 @@ export function decide<R extends RecordLike>(x: {
   const { result, name, slice, live, staked, now } = x;
   const rec: R = { ...x.rec, history: [...x.rec.history], declined: x.rec.declined.filter((d) => d.until > now.toISOString()) };
   const iso = now.toISOString();
+  // Count each menu option once per slice and underlying kept version.
+  // The section record spans seasons, unlike the engine's state key.
+  const season = seasonFor(rec.section, now);
+  const keys = new Set(rec.evaluatedCuts?.season === season ? rec.evaluatedCuts.keys : []);
+  const track = (cuts: Cut[]) => keys.add(JSON.stringify([slice, x.bakedAt, cuts]));
+  for (const c of result.cuts) track(c.cuts);
+  if (rec.active?.slice === slice && live && result.current.cuts.length) {
+    track(result.current.cuts);
+    rec.active = { ...rec.active, luck: { season, trials: keys.size, t: result.current.stats.t } };
+  }
+  rec.cutTrialsBySeason = { ...rec.cutTrialsBySeason, [season]: keys.size };
+  rec.evaluatedCuts = { season, keys: [...keys] };
   const end = (why: string) => {
     const a = rec.active!;
     rec.history = [...rec.history, { ...a, to: a.from > nextSlate(now) ? a.from : nextSlate(now), reason: `${a.reason} Ended: ${why}` }];
@@ -165,6 +181,7 @@ export function decide<R extends RecordLike>(x: {
       from,
       startedAt: iso,
       reason,
+      ...(keys.size ? { luck: { season, trials: keys.size, t: after.t } } : {}),
       evidence: { before, after, beforeLabel: result.current.label },
     };
     return {
@@ -199,10 +216,11 @@ export function keepIt<R extends RecordLike>(rec: R, id: string, now: Date, had?
   const a = rec.active;
   if (a?.id !== id) return null;
   const iso = now.toISOString();
+  const luck = a.luck?.season === seasonFor(rec.section, now) ? a.luck : undefined;
   const cuts = [...(had?.cuts ?? []), ...liveCuts(a.cuts)];
-  const out = { ...rec, history: [...rec.history, { ...a, status: "kept" as const, decidedAt: iso, reason: `${a.reason} Kept by Jack: now part of the slice.` }] };
+  const out = { ...rec, history: [...rec.history, { ...a, luck, status: "kept" as const, decidedAt: iso, reason: `${a.reason} Kept by Jack: now part of the slice.` }] };
   delete out.active;
-  return { rec: out, cut: { cuts, label: describeCuts(cuts), from: had?.from ?? a.from, keptAt: iso, before: had?.before ?? a.evidence.before, after: a.evidence.after } };
+  return { rec: out, cut: { cuts, label: describeCuts(cuts), from: had?.from ?? a.from, keptAt: iso, ...(luck ? { luck } : {}), before: had?.before ?? a.evidence.before, after: a.evidence.after } };
 }
 
 /** Jack switches a trial off (back to the slice as it was): from the next slate, and the cut isn't tried again for 30 days. */
@@ -223,7 +241,7 @@ export function restart<R extends RecordLike>(rec: R, now: Date): R {
   return {
     ...rec,
     declined: rec.declined.filter((d) => d.key !== cutsKey(last.cuts)),
-    active: { ...last, id: `${rec.section}:${iso}`, status: "trial", from: nextSlate(now), startedAt: iso, reason: `${last.reason} Restarted by Jack.` },
+    active: { ...last, luck: undefined, id: `${rec.section}:${iso}`, status: "trial", from: nextSlate(now), startedAt: iso, reason: `${last.reason} Restarted by Jack.` },
   };
 }
 

@@ -46,6 +46,8 @@ describe("probation", () => {
     const live = review(G, start(), cand(b), "2026-11-01T12:00:00.000Z", 9).state;
     const more = [...b, ...bets(Array(12).fill(1.5), 20)];
     const r = review(G, live, cand(more), "2026-11-20T12:00:00.000Z", 10);
+    expect(r.state.entries.a.activation).toEqual(live.entries.a.activation);
+    expect(r.state.entries.a.promotion).toEqual({ trials: 1, t: r.evidence.get("a")!.t });
     expect(r.state.entries.a.probation?.until).toBe("2026-11-20T12:00:00.000Z");
     expect(r.journal.some((j) => j.text.startsWith("Promoted A to full stake"))).toBe(true);
     expect(stakeAt(r.state.entries.a, "2026-11-10T00:00:00.000Z")).toBe(0.25);

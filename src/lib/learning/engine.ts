@@ -103,7 +103,9 @@ export interface Entry {
   activatedAt?: string;
   activeWeek?: number;
   /** The evidence it went live on. */
-  activation?: { t: number; games: number; bets: number; units: number };
+  activation?: { trials?: number; t: number; games: number; bets: number; units: number };
+  /** Full-stake promotion after probation, separate from initial activation. */
+  promotion?: { t: number; trials: number };
   endedAt?: string;
   endedWeek?: number;
   reason?: string;
@@ -129,6 +131,7 @@ export interface SliceSharpen {
   /** Live bets kicking off from here are cut (the learner's record is cut over the whole season). */
   from: string;
   keptAt: string;
+  luck?: { season: number; trials: number; t: number };
   /** The slice before and after, when Jack kept it. */
   before?: Stats;
   after?: Stats;
@@ -154,6 +157,9 @@ export interface SectionState {
   v: 1;
   section: string;
   entries: { [id: string]: Entry };
+  /** Distinct slices evaluated this season, including definitions since removed. */
+  evaluatedSlices?: string[];
+  sliceTrials?: number;
   lastReviewAt?: string;
   lastReviewWeek?: number;
   /** The slate (ET date) the last review ran on. */
@@ -408,6 +414,9 @@ export function review(gate: Gate, prev: SectionState, base: Candidate[], now: s
     if (c) ev.set(e.id, evidence(gate, c, e.registeredAt, e.parent ? byId.get(e.parent) : undefined));
   }
 
+  const evaluatedSlices = [...new Set([...(prev.evaluatedSlices ?? []), ...ev.keys()])];
+  const trials = evaluatedSlices.length;
+
   // Weekly loss cap: a new week lifts last week's pauses; a live slice down
   // its cap on this week's bets since going live pauses for the rest of it.
   for (const e of Object.values(entries)) {
@@ -434,6 +443,7 @@ export function review(gate: Gate, prev: SectionState, base: Candidate[], now: s
       rolled++;
     } else if (x.ready) {
       e.probation = { ...e.probation, until: now };
+      e.promotion = { t: x.t, trials };
       journal.push({ at: now, week, kind: "activated", id: e.id, text: `Promoted ${e.label} to full stake: ${x.bets} bets over ${x.games} games, ${x.units >= 0 ? "+" : ""}${x.units}u, t ${x.t} (bar ${gate.minT}).` });
     }
   }
@@ -475,6 +485,7 @@ export function review(gate: Gate, prev: SectionState, base: Candidate[], now: s
     e.status = "collecting";
     delete e.activatedAt;
     delete e.activation;
+    delete e.promotion;
     delete e.probation;
     delete e.pausedWeek;
     journal.push({ at: now, week, kind: "rolled back", id: e.id, text: `Stepped down ${e.label}: ${why}. Back to collecting; it can win the slot back.` });
@@ -491,7 +502,7 @@ export function review(gate: Gate, prev: SectionState, base: Candidate[], now: s
   if (top && budget > 0 && (!cur || tOf(top) >= tOf(cur) + REPLACE_MARGIN)) {
     if (cur) stepDown(cur, `${top.label} beats it (t ${tOf(top)} vs ${tOf(cur)}, needs +${REPLACE_MARGIN})`);
     const x = ev.get(top.id)!;
-    Object.assign(top, { status: "active", activatedAt: now, activeWeek: week, activation: { t: x.t, games: x.games, bets: x.bets, units: x.units } });
+    Object.assign(top, { status: "active", activatedAt: now, activeWeek: week, activation: { trials, t: x.t, games: x.games, bets: x.bets, units: x.units } });
     delete top.endedAt;
     delete top.endedWeek;
     journal.push({ at: now, week, kind: "activated", id: top.id, text: `Activated ${top.label}: ${x.bets} bets over ${x.games} games, ${x.units >= 0 ? "+" : ""}${x.units}u, t ${x.t}. Bets in it are marked from now on.${cur ? ` It replaces ${cur.label} as the section's one live slice.` : ""}` });
@@ -510,7 +521,7 @@ export function review(gate: Gate, prev: SectionState, base: Candidate[], now: s
       .sort((a, b) => tOf(b) - tOf(a))[0];
     if (early) {
       const x = ev.get(early.id)!;
-      Object.assign(early, { status: "active", activatedAt: now, activeWeek: week, activation: { t: x.t, games: x.games, bets: x.bets, units: x.units }, probation: { stake: pb.stake } });
+      Object.assign(early, { status: "active", activatedAt: now, activeWeek: week, activation: { trials, t: x.t, games: x.games, bets: x.bets, units: x.units }, probation: { stake: pb.stake } });
       journal.push({ at: now, week, kind: "activated", id: early.id, text: `Activated ${early.label} at ${pb.stake}u (probation): ${x.bets} bets over ${x.games} games, ${x.units >= 0 ? "+" : ""}${x.units}u, t ${x.t}. Full stake at t ${gate.minT}; stops if t falls below 0.` });
       activated++;
     }
@@ -527,7 +538,7 @@ export function review(gate: Gate, prev: SectionState, base: Candidate[], now: s
     }`,
   });
   // The learner's own slices, proposed from the evidence and registered now (their sample starts now).
-  let state: SectionState = { ...prev, entries, lastReviewAt: now, lastReviewWeek: week, ...(slate ? { lastReviewSlate: slate } : {}) };
+  let state: SectionState = { ...prev, entries, evaluatedSlices, sliceTrials: trials, lastReviewAt: now, lastReviewWeek: week, ...(slate ? { lastReviewSlate: slate } : {}) };
   const combos = proposeCombos(gate, state, base, ev, now);
   if (combos.length) {
     state = { ...state, generated: [...(state.generated ?? []), ...combos] };

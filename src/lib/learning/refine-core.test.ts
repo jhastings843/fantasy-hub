@@ -123,3 +123,25 @@ describe("bakedCuts and seasonFor", () => {
     expect(seasonFor("cbb-model-ours", new Date("2027-03-01T12:00:00Z"))).toBe(2026);
   });
 });
+
+it("freezes the latest trial t and distinct season menu count on Keep", () => {
+  const other = { ...best, cuts: [{ kind: "maxPrice" as const, v: 500 }], pass: false };
+  const first = decide({ ...base, rec: rec(), result: result({ best, cuts: [best, other] }) }).rec;
+  const current = { ...result().current, cuts: best.cuts, stats: { ...best.stats, t: 1.23 } };
+  const next = decide({ ...base, rec: first, result: result({ current, cuts: [best] }) }).rec;
+  const kept = keepIt(next, next.active!.id, now)!;
+  const snapshot = { season: 2026, trials: 2, t: 1.23 };
+  expect(kept.cut.luck).toEqual(snapshot);
+  expect(kept.rec.history.at(-1)?.luck).toEqual(snapshot);
+  expect(first.active?.luck?.t).toBe(best.stats.t);
+  const later = decide({ ...base, now: new Date("2027-10-01"), rec: kept.rec, result: result({ best, cuts: [best] }) });
+  expect(later.rec.cutTrialsBySeason).toEqual({ 2026: 2, 2027: 1 });
+  expect(later.rec.active?.luck?.trials).toBe(1);
+});
+
+it("does not invent a count for a legacy trial or reuse a previous season's t", () => {
+  const legacy = decide({ ...base, rec: rec(), result: result({ best }) }).rec;
+  expect(keepIt(legacy, legacy.active!.id, now)?.cut.luck).toBeUndefined();
+  const current = decide({ ...base, rec: rec(), result: result({ best, cuts: [best] }) }).rec;
+  expect(keepIt(current, current.active!.id, new Date("2027-10-01"))?.cut.luck).toBeUndefined();
+});

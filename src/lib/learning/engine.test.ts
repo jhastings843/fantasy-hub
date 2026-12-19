@@ -57,6 +57,7 @@ describe("review", () => {
     // First review: registers both at T0. Their bets are all after T0, so the evidence is already there.
     const r1 = review(G, emptyState("t"), [good, bad], T0, 7);
     expect(r1.journal[0]).toMatchObject({ kind: "registered" });
+    expect(r1.state.entries.good.activation).toMatchObject({ trials: 2, t: r1.evidence.get("good")!.t });
     expect(r1.state.entries.good.status).toBe("active");
     // Losing every game over its games and weeks: retired (2026-11-03), not left collecting.
     expect(r1.state.entries.bad.status).toBe("retired");

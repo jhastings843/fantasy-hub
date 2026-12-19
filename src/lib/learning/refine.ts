@@ -1,7 +1,7 @@
 import "server-only";
 import { redis } from "@/lib/redis/client";
 import type { CutResult, SharpenResult, Stats } from "./sharpen";
-import type { Refinement } from "./refine-core";
+import type { RecordLike, Refinement } from "./refine-core";
 
 // Redis side of sharpen (Jack, 2026-12-06). One record per section, kept across
 // seasons:
@@ -50,13 +50,8 @@ export interface SectionReport {
   did: string;
 }
 
-export interface SharpenRecord {
-  section: string;
-  active?: Refinement & { pushedAt?: string };
-  history: Refinement[];
+export interface SharpenRecord extends RecordLike {
   report?: SectionReport;
-  declined: { key: string; until: string }[];
-  lastKeepCheck?: string;
 }
 
 const KEY = (section: string) => `sharpen:v1:${section}`;

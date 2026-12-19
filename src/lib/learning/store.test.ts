@@ -24,10 +24,15 @@ describe("carry-over across seasons", () => {
     await reviewIfDue("t", 2026, 1, G, [cand([])], new Date("2026-10-01T12:00:00Z"));
     const s26 = Array.from({ length: 6 }, (_, i) => bet(2026, i, 0.9));
     await reviewIfDue("t", 2026, 9, G, [cand(s26)], new Date("2026-10-20T12:00:00Z"));
-    const reg = (await loadSection("t", 2026)).entries.a.registeredAt;
+    const saved = await loadSection("t", 2026);
+    expect(saved.sliceTrials).toBe(1);
+    expect(saved.evaluatedSlices).toEqual(["a"]);
+    const reg = saved.entries.a.registeredAt;
 
     // Season 2027 has no state yet: it inherits the entry with the same clock.
     const s27 = await loadSection("t", 2027);
+    expect(s27.sliceTrials).toBeUndefined();
+    expect(s27.evaluatedSlices).toBeUndefined();
     expect(s27.entries.a.registeredAt).toBe(reg);
     expect(s27.carried?.a).toHaveLength(6);
 

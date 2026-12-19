@@ -12,7 +12,8 @@ import { CFB_SECTION } from "@/lib/models/cfb/track";
 import { CBB_SECTION } from "@/lib/models/cbb/learn";
 import { cbbSeason } from "@/lib/models/cbb/store";
 import { nbaSeasonOfDate } from "@/lib/props/parse";
-import type { SectionState } from "@/lib/learning/engine";
+import { luckCheck } from "@/lib/learning/luck";
+import type { Entry, SectionState } from "@/lib/learning/engine";
 import type { ReviewState } from "@/lib/picks/learning/review";
 import { pemWeeks } from "@/lib/picks/pem";
 import { harrisWeeks } from "@/lib/picks/harris";
@@ -41,7 +42,7 @@ const SU_LABEL: { [k: string]: string } = { avg: "models' average", sam: "Sam's 
 interface Row {
   name: string;
   loop: string;
-  live: string;
+  live: React.ReactNode;
   collecting: string;
   last: string | null;
   href: string;
@@ -81,12 +82,33 @@ function sourceRow(state: ReviewState | null, policy: PicksPolicy, src: Source):
   };
 }
 
+function LuckBadge({ snapshot }: { snapshot?: { t: number; trials?: number } }) {
+  if (!snapshot?.trials) return null;
+  const { t, trials } = snapshot;
+  const { bar, cleared } = luckCheck(t, trials);
+  return <Chip>{cleared ? "clears" : "below"} luck bar (t {t.toFixed(2)} vs {bar.toFixed(2)} over {trials} {trials === 1 ? "try" : "tries"})</Chip>;
+}
+
+function liveSlices(entries: Entry[], fallback: string) {
+  const live = entries.filter((e) => e.status === "active");
+  return <>
+    {live.length ? live.map((e, i) => (
+      <span key={e.id}>{i > 0 && "; "}{e.label} <LuckBadge snapshot={e.promotion ?? e.activation} /></span>
+    )) : fallback}
+    {entries.map((e) => e.sharpen?.luck && (
+      <span key={e.id} className="mt-1 block">
+        <span className="text-hh-muted">Kept cut{e.status !== "active" && ` on ${e.label}`}: </span>
+        {e.sharpen.label} <LuckBadge snapshot={e.sharpen.luck} />
+      </span>
+    ))}
+  </>;
+}
+
 function engineRow(st: SectionState): Pick<Row, "live" | "collecting" | "last"> {
   const es = Object.values(st.entries);
-  const live = es.filter((e) => e.status === "active");
   const back = es.filter((e) => e.status === "rolled-back").length;
   return {
-    live: live.length ? live.map((e) => e.label).join("; ") : "Nothing live yet",
+    live: liveSlices(es, "Nothing live yet"),
     collecting: es.length ? `${es.filter((e) => e.status === "collecting").length} collecting${back ? `, ${back} rolled back` : ""}` : "Registers at its next scheduled run",
     last: st.lastReviewAt ?? null,
   };
@@ -181,7 +203,7 @@ export default async function LearningPage() {
           loop: "Shared engine, same college hoops gate as our slices: his side against our saved line, our side when he agrees or disagrees, his 3+ and 5+ point edges and his Trigger flag, each a paper bet at the saved price on games after it registered, using only his last read before tip. Nothing staked until a slice clears the gate.",
           href: "/picks/cbb?v=research",
           usable: { ...usableDays(harrisCbbOnFile), unit: "day" as const },
-          live: harrisCbb.some((e) => e.status === "active") ? harrisCbb.filter((e) => e.status === "active").map((e) => e.label).join("; ") : "Not used on any bet",
+          live: liveSlices(harrisCbb, "Not used on any bet"),
           collecting: harrisCbb.length ? `${harrisCbb.filter((e) => e.status === "collecting").length} of ${harrisCbb.length} slices collecting` : "Registers at the next CBB review",
           last: cbbModel.lastReviewAt ?? null,
         },
@@ -190,7 +212,7 @@ export default async function LearningPage() {
           loop: "Shared engine, same college hoops gate: his side and his total against our saved line, his 3+ and 5+ point edges, our side and our total when he agrees or disagrees, and his side when Harris agrees, each a paper bet at the saved price on games after it registered, using only his last read before tip. His page shows today only, so the pulse saves it every 25 minutes. Nothing staked until a slice clears the gate.",
           href: "/picks/cbb?v=research",
           usable: { ...usableDays(davidCbbOnFile), unit: "day" as const },
-          live: davidCbb.some((e) => e.status === "active") ? davidCbb.filter((e) => e.status === "active").map((e) => e.label).join("; ") : "Not used on any bet",
+          live: liveSlices(davidCbb, "Not used on any bet"),
           collecting: davidCbb.length ? `${davidCbb.filter((e) => e.status === "collecting").length} of ${davidCbb.length} slices collecting` : "Registers at the next CBB review",
           last: cbbModel.lastReviewAt ?? null,
         },
@@ -199,7 +221,7 @@ export default async function LearningPage() {
           loop: "Shared engine, same college hoops gate: his side and his total against our saved line, his 3+ and 5+ point edges, our side and our total when he agrees or disagrees, and his side when David or Harris agrees, each a paper bet at the saved price on games after it registered, using only his last read before tip. His page shows today only, so the pulse saves it every 25 minutes. Nothing staked until a slice clears the gate.",
           href: "/picks/cbb?v=research",
           usable: { ...usableDays(samCbbOnFile), unit: "day" as const },
-          live: samCbb.some((e) => e.status === "active") ? samCbb.filter((e) => e.status === "active").map((e) => e.label).join("; ") : "Not used on any bet",
+          live: liveSlices(samCbb, "Not used on any bet"),
           collecting: samCbb.length ? `${samCbb.filter((e) => e.status === "collecting").length} of ${samCbb.length} slices collecting` : "Registers at the next CBB review",
           last: cbbModel.lastReviewAt ?? null,
         },
