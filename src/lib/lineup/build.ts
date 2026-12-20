@@ -46,6 +46,17 @@ export interface LeagueLineup {
   error: string | null;
 }
 
+/**
+ * Leagues we are still in. A guillotine roster is emptied the week it is
+ * chopped, so its lineup reads as every slot empty. Dah Chopped was chopped in
+ * week 13 and the week 15 Sunday alarm listed all 8 of its slots as "empty and
+ * will score nothing" (Dec 20). A league that failed to load keeps its error
+ * row: that is a real problem, not a finished league.
+ */
+export function dropChopped(leagues: LeagueLineup[]): LeagueLineup[] {
+  return leagues.filter((l) => l.error !== null || l.roster.length > 0);
+}
+
 export interface WeeklyLineups {
   week: number | null;
   season: string | null;
@@ -257,7 +268,9 @@ export async function buildWeeklyLineups(
     listUrl: weekly.url,
     listScoring: weekly.scoring,
     listUpdatedLabel: weekly.updatedLabel,
-    leagues: out,
+    // The league's own page still shows a chopped league; every multi-league
+    // reader (Thursday, Sunday alarm, pulse, watch, scorecard, Today) drops it.
+    leagues: options.leagueId ? out : dropChopped(out),
     anyLocked: locked.size > 0,
     blocked: null,
   };
