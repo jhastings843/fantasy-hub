@@ -1,0 +1,461 @@
+{
+ "_about": "Bowl pool 2026-27: our one entry, copied from the pool sheet (Sheet1 row 24) on 2026-12-22. One point per game picked straight up. Prize split from the sheet: overall 1st 50%, overall 2nd 20%, playoff games 20%, your 5 picks 10%.",
+ "season": 2026,
+ "games": [
+  {
+   "col": "C",
+   "bowl": "Veterans",
+   "espnEventId": "401874403",
+   "round": "bowl",
+   "pick": "Tulsa",
+   "pickTeamId": "202",
+   "sheetPick": "Tulsa"
+  },
+  {
+   "col": "D",
+   "bowl": "Frisco Classic",
+   "espnEventId": "401874404",
+   "round": "bowl",
+   "pick": "North Texas",
+   "pickTeamId": "249",
+   "sheetPick": "North Texas"
+  },
+  {
+   "col": "E",
+   "bowl": "San Juan",
+   "espnEventId": "401932016",
+   "round": "bowl",
+   "pick": "Fresno St",
+   "pickTeamId": "278",
+   "sheetPick": "Fresno St"
+  },
+  {
+   "col": "F",
+   "bowl": "Boca Raton",
+   "espnEventId": "401874405",
+   "round": "bowl",
+   "pick": "FAU",
+   "pickTeamId": "2226",
+   "sheetPick": "FL Atlantic"
+  },
+  {
+   "col": "G",
+   "bowl": "Gasparilla",
+   "espnEventId": "401874406",
+   "round": "bowl",
+   "pick": "Alabama",
+   "pickTeamId": "333",
+   "sheetPick": "Alabama"
+  },
+  {
+   "col": "H",
+   "bowl": "Myrtle Beach",
+   "espnEventId": "401874407",
+   "round": "bowl",
+   "pick": "App State",
+   "pickTeamId": "2026",
+   "sheetPick": "App St"
+  },
+  {
+   "col": "I",
+   "bowl": "Idaho Potato",
+   "espnEventId": "401874408",
+   "round": "bowl",
+   "pick": "Texas St",
+   "pickTeamId": "326",
+   "sheetPick": "Texas St"
+  },
+  {
+   "col": "J",
+   "bowl": "Cure",
+   "espnEventId": "401874410",
+   "round": "bowl",
+   "pick": "Toledo",
+   "pickTeamId": "2649",
+   "sheetPick": "Toledo"
+  },
+  {
+   "col": "K",
+   "bowl": "Independence",
+   "espnEventId": "401874411",
+   "round": "bowl",
+   "pick": "Washington",
+   "pickTeamId": "264",
+   "sheetPick": "Washington"
+  },
+  {
+   "col": "L",
+   "bowl": "Puerto Rico",
+   "espnEventId": "401874409",
+   "round": "bowl",
+   "pick": "Miami OH",
+   "pickTeamId": "193",
+   "sheetPick": "Miami (OH)"
+  },
+  {
+   "col": "M",
+   "bowl": "Frisco Bowl",
+   "espnEventId": "401874414",
+   "round": "bowl",
+   "pick": "Liberty",
+   "pickTeamId": "2335",
+   "sheetPick": "Liberty"
+  },
+  {
+   "col": "N",
+   "bowl": "New Orleans",
+   "espnEventId": "401874412",
+   "round": "bowl",
+   "pick": "Jax State",
+   "pickTeamId": "55",
+   "sheetPick": "Jacksonville St"
+  },
+  {
+   "col": "O",
+   "bowl": "Armed Forces",
+   "espnEventId": "401874413",
+   "round": "bowl",
+   "pick": "Air Force",
+   "pickTeamId": "2005",
+   "sheetPick": "Air Force"
+  },
+  {
+   "col": "P",
+   "bowl": "Poinsettia",
+   "espnEventId": "401915245",
+   "round": "bowl",
+   "pick": "Oregon St",
+   "pickTeamId": "204",
+   "sheetPick": "Oregon St"
+  },
+  {
+   "col": "Q",
+   "bowl": "New Mexico",
+   "espnEventId": "401874415",
+   "round": "bowl",
+   "pick": "Wyoming",
+   "pickTeamId": "2751",
+   "sheetPick": "Wyoming"
+  },
+  {
+   "col": "R",
+   "bowl": "Hawaii",
+   "espnEventId": "401874416",
+   "round": "bowl",
+   "pick": "UNLV",
+   "pickTeamId": "2439",
+   "sheetPick": "UNLV"
+  },
+  {
+   "col": "S",
+   "bowl": "Pinstripe",
+   "espnEventId": "401874417",
+   "round": "bowl",
+   "pick": "Northwestern",
+   "pickTeamId": "77",
+   "sheetPick": "Northwestern"
+  },
+  {
+   "col": "T",
+   "bowl": "Fenway",
+   "espnEventId": "401874418",
+   "round": "bowl",
+   "pick": "James Madison",
+   "pickTeamId": "256",
+   "sheetPick": "James Madison"
+  },
+  {
+   "col": "U",
+   "bowl": "Duke's Mayo",
+   "espnEventId": "401874419",
+   "round": "bowl",
+   "pick": "North Carolina",
+   "pickTeamId": "153",
+   "sheetPick": "UNC"
+  },
+  {
+   "col": "V",
+   "bowl": "68 Ventures",
+   "espnEventId": "401874420",
+   "round": "bowl",
+   "pick": "C Michigan",
+   "pickTeamId": "2117",
+   "sheetPick": "Central MI"
+  },
+  {
+   "col": "W",
+   "bowl": "Cactus",
+   "espnEventId": "401874422",
+   "round": "bowl",
+   "pick": "UCF",
+   "pickTeamId": "2116",
+   "sheetPick": "UCF"
+  },
+  {
+   "col": "X",
+   "bowl": "Military",
+   "espnEventId": "401874423",
+   "round": "bowl",
+   "pick": "Virginia Tech",
+   "pickTeamId": "259",
+   "sheetPick": "Virginia Tech"
+  },
+  {
+   "col": "Y",
+   "bowl": "Holiday",
+   "espnEventId": "401915453",
+   "round": "bowl",
+   "pick": "Arizona",
+   "pickTeamId": "12",
+   "sheetPick": "Arizona"
+  },
+  {
+   "col": "Z",
+   "bowl": "Birmingham",
+   "espnEventId": "401874424",
+   "round": "bowl",
+   "pick": "South Carolina",
+   "pickTeamId": "2579",
+   "sheetPick": "South Carolina"
+  },
+  {
+   "col": "AA",
+   "bowl": "Alamo",
+   "espnEventId": "401874426",
+   "round": "bowl",
+   "pick": "Oregon",
+   "pickTeamId": "2483",
+   "sheetPick": "Oregon"
+  },
+  {
+   "col": "AB",
+   "bowl": "Pop-Tarts",
+   "espnEventId": "401874425",
+   "round": "bowl",
+   "pick": "Clemson",
+   "pickTeamId": "228",
+   "sheetPick": "Clemson"
+  },
+  {
+   "col": "AC",
+   "bowl": "Gator",
+   "espnEventId": "401874427",
+   "round": "bowl",
+   "pick": "Auburn",
+   "pickTeamId": "2",
+   "sheetPick": "Auburn"
+  },
+  {
+   "col": "AD",
+   "bowl": "Music City",
+   "espnEventId": "401874428",
+   "round": "bowl",
+   "pick": "Kentucky",
+   "pickTeamId": "96",
+   "sheetPick": "Kentucky"
+  },
+  {
+   "col": "AE",
+   "bowl": "ReliaQuest",
+   "espnEventId": "401874429",
+   "round": "bowl",
+   "pick": "Nebraska",
+   "pickTeamId": "158",
+   "sheetPick": "Nebraska"
+  },
+  {
+   "col": "AF",
+   "bowl": "Sun",
+   "espnEventId": "401874396",
+   "round": "bowl",
+   "pick": "UCLA",
+   "pickTeamId": "26",
+   "sheetPick": "UCLA"
+  },
+  {
+   "col": "AG",
+   "bowl": "Las Vegas",
+   "espnEventId": "401874430",
+   "round": "bowl",
+   "pick": "Ole Miss",
+   "pickTeamId": "145",
+   "sheetPick": "Ole Miss"
+  },
+  {
+   "col": "AH",
+   "bowl": "Texas",
+   "espnEventId": "401874431",
+   "round": "bowl",
+   "pick": "Missouri",
+   "pickTeamId": "142",
+   "sheetPick": "Missouri"
+  },
+  {
+   "col": "AI",
+   "bowl": "Citrus",
+   "espnEventId": "401874432",
+   "round": "bowl",
+   "pick": "Oklahoma",
+   "pickTeamId": "201",
+   "sheetPick": "Oklahoma"
+  },
+  {
+   "col": "AJ",
+   "bowl": "First Responder",
+   "espnEventId": "401874433",
+   "round": "bowl",
+   "pick": "Memphis",
+   "pickTeamId": "235",
+   "sheetPick": "Memphis"
+  },
+  {
+   "col": "AK",
+   "bowl": "Arizona",
+   "espnEventId": "401923399",
+   "round": "bowl",
+   "pick": "N Dakota St",
+   "pickTeamId": "2449",
+   "sheetPick": "North Dakota St"
+  },
+  {
+   "col": "AL",
+   "bowl": "Liberty",
+   "espnEventId": "401874395",
+   "round": "bowl",
+   "pick": "LSU",
+   "pickTeamId": "99",
+   "sheetPick": "LSU"
+  },
+  {
+   "col": "AM",
+   "bowl": "CFP R1 at Indiana",
+   "espnEventId": "401874295",
+   "round": "cfp-r1",
+   "pick": "Indiana",
+   "pickTeamId": "84",
+   "sheetPick": "Indiana"
+  },
+  {
+   "col": "AN",
+   "bowl": "CFP R1 at Iowa",
+   "espnEventId": "401874296",
+   "round": "cfp-r1",
+   "pick": "Tennessee",
+   "pickTeamId": "2633",
+   "sheetPick": "Tennessee"
+  },
+  {
+   "col": "AO",
+   "bowl": "CFP R1 at Boise St",
+   "espnEventId": "401874297",
+   "round": "cfp-r1",
+   "pick": "Texas",
+   "pickTeamId": "251",
+   "sheetPick": "Texas"
+  },
+  {
+   "col": "AP",
+   "bowl": "CFP R1 at Texas Tech",
+   "espnEventId": "401874298",
+   "round": "cfp-r1",
+   "pick": "Miami",
+   "pickTeamId": "2390",
+   "sheetPick": "Miami"
+  },
+  {
+   "col": "AQ",
+   "bowl": "Fiesta (CFP QF)",
+   "espnEventId": "401874299",
+   "round": "cfp-qf",
+   "pick": "Utah",
+   "pickTeamId": "254",
+   "sheetPick": "Utah"
+  },
+  {
+   "col": "AR",
+   "bowl": "Peach (CFP QF)",
+   "espnEventId": "401874342",
+   "round": "cfp-qf",
+   "pick": "Georgia",
+   "pickTeamId": "61",
+   "sheetPick": "Georgia"
+  },
+  {
+   "col": "AS",
+   "bowl": "Rose (CFP QF)",
+   "espnEventId": "401874321",
+   "round": "cfp-qf",
+   "pick": "Texas",
+   "pickTeamId": "251",
+   "sheetPick": "Texas"
+  },
+  {
+   "col": "AT",
+   "bowl": "Cotton (CFP QF)",
+   "espnEventId": "401874320",
+   "round": "cfp-qf",
+   "pick": "Notre Dame",
+   "pickTeamId": "87",
+   "sheetPick": "Notre Dame"
+  },
+  {
+   "col": "AU",
+   "bowl": "Orange (CFP semi)",
+   "espnEventId": "401874300",
+   "round": "cfp-sf",
+   "pick": "Georgia",
+   "pickTeamId": "61",
+   "sheetPick": "Georgia"
+  },
+  {
+   "col": "AV",
+   "bowl": "Sugar (CFP semi)",
+   "espnEventId": "401874301",
+   "round": "cfp-sf",
+   "pick": "Notre Dame",
+   "pickTeamId": "87",
+   "sheetPick": "Notre Dame"
+  },
+  {
+   "col": "AW",
+   "bowl": "CFP title game",
+   "espnEventId": "401874322",
+   "round": "cfp-final",
+   "pick": "Georgia",
+   "pickTeamId": "61",
+   "sheetPick": "Georgia"
+  }
+ ],
+ "top5": [
+  {
+   "sheet": "South carolina",
+   "teamId": "2579",
+   "team": "South Carolina"
+  },
+  {
+   "sheet": "Georgia",
+   "teamId": "61",
+   "team": "Georgia"
+  },
+  {
+   "sheet": "Texas",
+   "teamId": "251",
+   "team": "Texas"
+  },
+  {
+   "sheet": "Alabama",
+   "teamId": "333",
+   "team": "Alabama"
+  },
+  {
+   "sheet": "North Dakota St",
+   "teamId": "2449",
+   "team": "N Dakota St"
+  }
+ ],
+ "tiebreakers": {
+  "totalPointsAllGames": 2450,
+  "totalPointsChampionship": 48,
+  "firstToScoreChampionship": "Georgia"
+ }
+}

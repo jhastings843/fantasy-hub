@@ -1,3 +1,11 @@
+# 2026-12-22: Bowl pool daily tracker (uncommitted at write time)
+- Source: Jack's pool sheet (~/Downloads/... Bowl Games - 2026 Master 3.xlsx), Sheet1. Row 11/12 teams, row 24 our picks, A31:A35 top 5 picks, BG24:BI24 tiebreakers (2450 total pts, 48 title game pts, Georgia scores first). Bowl Games and Playoffs tabs are last season's schedule: ignore. Only our row is in the sheet, so no standings vs other entries.
+- Scoring from the header: one point per game, straight up. Prizes: overall 1st 50%, 2nd 20%, playoff games 20%, your 5 picks 10% (L4 580 is likely the pot).
+- data/contests/bowl-pool-2026.json: 47 games (36 bowls + 11 CFP) with ESPN event ids and pick team ids. No names in it (public repo).
+- src/lib/contests/bowl-pool.ts: scoreBowlPool (yesterday by Eastern kickoff date, totals overall/bowls/playoff/top 5, best possible finish with eliminated CFP teams), readBowlResults (ESPN seasontype=3 week 1). Tests in bowl-pool.test.ts.
+- GET /api/bowl-pool (open read, JSON), ?format=text gives the message or "SKIP" + message on no-game days, ?day=YYYY-MM-DD to replay a day.
+- Delivery: Grok Bot routine (runs with the Mac off). Open: top 5 rule for playoff teams picked more than once.
+
 # 2026-12-18: CFP brackets final before lock (cb69677, c8c4505, f343595, pushed)
 - Pool sizes from ESPN groups: JLCS 104 at 6 PM (defaultFieldSize 104), tailgate 19 brackets / 14 people, scenarios all-in (nOpp 17, pot $410 + $15) and finished-only (nOpp 15, $360). Both of Jack's brackets matched the optimizer exactly at those sizes.
 - Jingles: 2u IU -1.5 (subscriber chat). scripts/contests-iu-byu.mts ran IU 49/52/55% x pool IU share: kept BYU in both brackets (JLCS P(1st) higher with BYU; tailgate BYU/BYU best in 7 of 9). DK had BYU -1.5.
