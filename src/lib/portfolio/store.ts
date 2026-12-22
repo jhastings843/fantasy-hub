@@ -33,3 +33,34 @@ export async function requestRefresh(now = new Date()): Promise<string> {
 export async function claimRefresh(): Promise<string | null> {
   return (await redis.getdel<string>(REFRESH)) ?? null;
 }
+
+// Yes / Remind me answers (Jack, 2026-12-22: "if it has a question, did you do
+// this? ... a small little section where I can click yes or no, remind me").
+// The page's buttons push one answer each; Jack's Mac claims the whole list in
+// the same once-a-minute poll as Refresh (stocks repo, scripts/refresh_poll.py),
+// files it in state/answers.json for the nightly advisor and reposts. Kept a
+// week so answers tapped while the Mac sleeps still land.
+export interface PortfolioAnswer {
+  key: string;
+  kind: "action" | "cash";
+  symbol?: string;
+  text: string;
+  answer: "done" | "remind";
+  at: string;
+}
+const ANSWERS = "portfolio:v1:answers";
+const ANSWERS_TTL_S = 7 * 24 * 3600;
+
+export async function saveAnswer(a: PortfolioAnswer): Promise<void> {
+  await redis.rpush(ANSWERS, a);
+  await redis.expire(ANSWERS, ANSWERS_TTL_S);
+}
+
+/** The Mac's poll: every pending answer, oldest first, cleared in the same step. */
+export async function claimAnswers(): Promise<PortfolioAnswer[]> {
+  const tx = redis.multi();
+  tx.lrange<PortfolioAnswer>(ANSWERS, 0, -1);
+  tx.del(ANSWERS);
+  const [items] = (await tx.exec()) as [PortfolioAnswer[] | null, number];
+  return items ?? [];
+}

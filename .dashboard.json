@@ -37,6 +37,7 @@
   "blockers": [],
   "last_worked": "2026-12-22",
   "notes": [
+    "2026-12-22: Portfolio answer buttons (api/portfolio/answer + answers/claim, AskButtons) and Bought state on Cash plan; deployed from a clean copy (Money WIP left out).",
     "2026-12-16: $25 tailgate pool (ESPN group Still Never Lost a Tailgate) on /contests: cash EV with exact tie splits (src/lib/contests/cash.ts, scripts/contests-tailgate.mts -> data/contests/tailgate-2026.json). Call: 2 entries ($40), JLCS Wake bracket + Georgia bracket, +$13.62 vs one entry. bb0ba79.",
     "2026-12-16: Fantasy > Contests (/contests): JLCS Event #1 CFP bracket optimizer on real ESPN data (field, public shares, 75/75/150/300 scoring), best-4 objective, season card. Recommends Wake Forest champion (public 2.7%). Brief docs/yap-2026-12-16.md. Commits 8230c8d, c59b4f0, 58317cc.",
     "2026-12-14: Today page \"Next up\" total now sums only the bets listed under it (was double counting the featured bet). Commit f39d9f1, deployed.",

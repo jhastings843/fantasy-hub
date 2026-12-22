@@ -71,7 +71,12 @@ export interface CashStep {
   buy?: string | null;
   trigger_spx?: number | null;
   backstop?: string | null;
-  status?: "waiting" | "trigger hit" | "backstop due" | string;
+  status?: "waiting" | "trigger hit" | "backstop due" | "done" | string;
+  /** Answer key for the Yes / Remind me buttons ("cash:<label>"). */
+  key?: string;
+  answer?: "done" | "remind" | string | null;
+  /** When the step was bought (from a positions file or Jack's tap). */
+  doneOn?: string | null;
   /** How far the S&P is from the trigger, null if no trigger. */
   distancePct?: number | null;
 }
@@ -114,6 +119,12 @@ export interface Action {
   when?: string;
   /** Realized gain (+) or loss (-) if done. */
   tax?: number | null;
+  /** A yes/no question for Jack (stocks SKILL.md "Questions for Jack"); the page shows Yes / Remind me buttons. */
+  ask?: string;
+  /** Stable id for the question, set by the Mac's post.py. */
+  key?: string;
+  /** Jack's latest answer, if any. */
+  answer?: "done" | "remind" | string | null;
 }
 
 export interface SourceLink {

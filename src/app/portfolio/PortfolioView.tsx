@@ -24,6 +24,7 @@ import {
 } from "@/lib/portfolio/view";
 import { HistoryChart } from "./HistoryChart";
 import { PortfolioRefresh } from "./PortfolioRefresh";
+import { AskButtons } from "./AskButtons";
 
 // The unlocked Portfolio page. Server only: every number is already in the
 // snapshot (from code on Jack's Mac); the advisor's outlook is a model estimate
@@ -41,7 +42,7 @@ const CALL: Record<string, { tone: Tone; label: string }> = {
 };
 const HORIZON: Record<string, string> = { days: "Next few days", weeks: "Next few weeks", months: "Next few months" };
 const CONF: Record<string, string> = { low: "low confidence", med: "medium confidence", high: "high confidence" };
-const CASH_STATUS: Record<string, Tone> = { waiting: "muted", "trigger hit": "accent", "backstop due": "gold" };
+const CASH_STATUS: Record<string, Tone> = { waiting: "muted", "trigger hit": "accent", "backstop due": "gold", done: "pos" };
 const WATCH_STATUS: Record<string, { tone: Tone; label: string }> = {
   warn: { tone: "neg", label: "Warning" },
   normal: { tone: "muted", label: "Normal" },
@@ -312,7 +313,7 @@ function ActionRow({ a, live }: { a: Action; live?: { status: LiveStatus; until?
   const tax = taxLine(a.tax);
   const chip = live?.status === "todo" || live?.status === "held" ? LIVE[live.status] : null;
   return (
-    <div className="flex flex-col gap-1 border-b border-hh-line py-2.5 last:border-b-0">
+    <div className={`flex flex-col gap-1 border-b border-hh-line py-2.5 last:border-b-0 ${a.answer === "done" ? "opacity-60" : ""}`}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="flex min-w-0 items-baseline gap-2">
           <span className="font-semibold text-hh-ink">{a.symbol ?? "n/a"}</span>
@@ -328,6 +329,7 @@ function ActionRow({ a, live }: { a: Action; live?: { status: LiveStatus; until?
           {tax && <span className="font-semibold text-hh-ink-2">{tax}</span>}
         </div>
       )}
+      {a.ask && a.key && <AskButtons k={a.key} kind="action" symbol={a.symbol} question={a.ask} answered={a.answer} />}
     </div>
   );
 }
@@ -398,9 +400,10 @@ function IdeaRow({ i }: { i: Idea }) {
 
 function CashPlan({ steps }: { steps: CashStep[] }) {
   return (
-    <Section label="Cash plan">
+    <Section label="Cash plan" aside={steps.every((c) => c.status === "done") ? `All ${steps.length} bought` : undefined}>
       {steps.map((c, i) => {
         const st = c.status ?? "waiting";
+        const done = st === "done";
         const dist = c.distancePct;
         const distText =
           typeof dist !== "number"
@@ -411,17 +414,26 @@ function CashPlan({ steps }: { steps: CashStep[] }) {
               ? `S&P ${pct(Math.abs(dist))} above the trigger`
               : "S&P at or past the trigger";
         return (
-          <div key={`${c.label}-${i}`} className="flex flex-col gap-1 border-b border-hh-line py-2.5 last:border-b-0">
+          <div key={`${c.label}-${i}`} className={`flex flex-col gap-1 border-b border-hh-line py-2.5 last:border-b-0 ${done ? "opacity-70" : ""}`}>
             <div className="flex items-start justify-between gap-3">
               <span className="min-w-0 text-[15px] leading-snug text-hh-ink">{c.label ?? c.buy ?? "Step"}</span>
               <Num className="shrink-0 text-[15px] font-semibold text-hh-ink">{usd(c.amount)}</Num>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-hh-muted">
-              <Chip tone={CASH_STATUS[st] ?? "muted"}>{st.charAt(0).toUpperCase() + st.slice(1)}</Chip>
-              {c.trigger_spx ? <span>Trigger S&amp;P <Num>{num(c.trigger_spx)}</Num></span> : null}
-              {distText && <span>{distText}</span>}
-              {c.backstop && <span>Backstop {shortDate(c.backstop)}</span>}
+              <Chip tone={CASH_STATUS[st] ?? "muted"}>{done ? "Bought" : st.charAt(0).toUpperCase() + st.slice(1)}</Chip>
+              {done ? (
+                c.doneOn && <span>{shortDate(c.doneOn)}</span>
+              ) : (
+                <>
+                  {c.trigger_spx ? <span>Trigger S&amp;P <Num>{num(c.trigger_spx)}</Num></span> : null}
+                  {distText && <span>{distText}</span>}
+                  {c.backstop && <span>Backstop {shortDate(c.backstop)}</span>}
+                </>
+              )}
             </div>
+            {!done && c.key && (st === "backstop due" || st === "trigger hit") && (
+              <AskButtons k={c.key} kind="cash" symbol={c.buy ?? undefined} question="Did this buy go through?" answered={c.answer} />
+            )}
           </div>
         );
       })}
