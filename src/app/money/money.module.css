@@ -393,3 +393,32 @@
 .pumpLink { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-plex-mono), monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); text-decoration: none; border-top: 1px solid var(--rule); }
 .pumpLink:hover { text-decoration: underline; }
 .pumpLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Weekly picks share the popular board's panel and verdict colors. */
+.pickGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0; margin: 0; list-style: none; }
+.pickCard { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--rule); border-radius: 8px; overflow-wrap: anywhere; }
+.emptyPick { background: var(--surface2); color: var(--ink2); font-size: 14px; }
+.pickEvent { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 600; }
+.pickEvent span { color: var(--accent); margin-right: 4px; }
+.pickLeg { font: 700 24px/1.15 var(--font-barlow), sans-serif; }
+.pickLeg span { color: var(--accent); }
+.pickStats { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0; padding: 8px 0; border-block: 1px solid var(--rule); }
+.pickStats dt { color: var(--ink2); font-size: 12px; }
+.pickStats dd { margin: 0; font: 600 15px/1.5 var(--font-plex-mono), monospace; font-variant-numeric: tabular-nums; }
+.pickLink, .review a, .reviewFold summary { min-height: 44px; color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer; }
+.pickLink { display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 6px; background: var(--accent-soft); border-radius: 6px; }
+.pickLink + .pickLink { background: var(--surface); border: 1px solid var(--rule); }
+.pickLink span { font-size: 12px; font-weight: 400; color: var(--ink2); }
+.pickReviews { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.review { padding: 10px; background: var(--surface2); border-radius: 6px; color: var(--ink2); font-size: 13.5px; line-height: 1.5; }
+.reviewHead { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--ink); }
+.reviewHead span:last-child { margin-left: auto; }
+.review p { margin: 5px 0 0; }
+.review a { display: inline-flex; align-items: center; margin-bottom: -8px; }
+.reviewFold summary { padding: 12px 0; }
+.pickLink:hover, .review a:hover, .reviewFold summary:hover { text-decoration: underline; }
+.pickLink:focus-visible, .review a:focus-visible, .reviewFold summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  .pickGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pickEvent { min-height: 2.7em; }
+}

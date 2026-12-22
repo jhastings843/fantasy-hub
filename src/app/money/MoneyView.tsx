@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getMoneyView } from "@/lib/money/store";
 import type { MoneyBet } from "@/lib/money/bets";
-import type { Book, Grades, Kalshi, KalshiRow, LearnEntry, Phil, PopularTakes, ResearchSwitch, PhilBet, PhilLearn, TrendGraded, TrendPick, Trends, TrendSlice, TrendStats, Weather, WeatherBet, WeatherCity, WeatherDay, WeatherSlice, WeatherSliceGate } from "@/lib/money/types";
+import type { Book, Grades, Kalshi, KalshiRow, LearnEntry, Phil, PopularTakes, TopPickReview, TopPicks, TopPickSlot, ResearchSwitch, PhilBet, PhilLearn, TrendGraded, TrendPick, Trends, TrendSlice, TrendStats, Weather, WeatherBet, WeatherCity, WeatherDay, WeatherSlice, WeatherSliceGate } from "@/lib/money/types";
 import { LineChart } from "./Chart";
 import { BrierGauge, DeskHero, DeskTable, LearnerLog, MoneyLogSection, Stats, WeatherBrake, booksLog, booksTotals, desks, moneyLog, retroLog } from "./desks";
 import { Background, PageHead, SecHead } from "../picks/board";
@@ -262,8 +262,101 @@ const vol = (n: number, venue: PopularTakes["venue"]) => {
 };
 const venueName = (v: PopularTakes["venue"]) => (v === "kalshi" ? "Kalshi" : v === "polymarket_us" ? "Polymarket US" : "Polymarket");
 
+const pickPercent = (value: number) => `${Number((value * 100).toFixed(1))}%`;
+const pickPoints = (edge: number) => `${edge > 0 ? "+" : ""}${(edge * 100).toFixed(1)} pts`;
+const pickCost = (value: number) => `${Number((value * 100).toFixed(2))}¢`;
+
+function PickReviews({ reviews }: { reviews: { grok: TopPickReview; astra: TopPickReview } }) {
+  return (
+    <div className={m.pickReviews}>
+      {(["grok", "astra"] as const).map((key) => {
+        const name = key === "grok" ? "Grok" : "Astra";
+        const review = reviews[key];
+        if (!review.ran) return <div key={key} className={m.review}>{name} did not run this week</div>;
+        const agrees = review.verdict === "agree";
+        return (
+          <div key={key} className={m.review}>
+            <div className={m.reviewHead}>
+              <strong>{name}</strong>
+              {review.verdict && (
+                <span className={`${m.tag} ${agrees ? m.tagOpen : m.tagRetire}`}>{agrees ? "Agrees" : "Disagrees"}</span>
+              )}
+              {review.prob != null && <span className={s.num}>{pickPercent(review.prob)}</span>}
+            </div>
+            {review.reason && <p>{review.reason}</p>}
+            {review.concern && <p><strong>Concern:</strong> {review.concern}</p>}
+            {review.source && /^https?:\/\//i.test(review.source) && (
+              <a href={review.source} target="_blank" rel="noreferrer">{name} source</a>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TopPickCard({ slot, agent, venue }: { slot: TopPickSlot } & Pick<TopPicks, "agent" | "venue">) {
+  if (slot.status === "empty") {
+    return (
+      <li className={`${m.pickCard} ${m.emptyPick}`}>
+        <strong>#{slot.rank} · No pick</strong>
+        <p>{slot.reason}</p>
+      </li>
+    );
+  }
+  const { match } = slot;
+  return (
+    <li className={m.pickCard}>
+      <h3 className={m.pickEvent}><span className={s.num}>#{slot.rank}</span> {slot.eventTitle}</h3>
+      <div className={m.pickLeg}>{slot.label} <span>{slot.side}</span></div>
+      <dl className={m.pickStats}>
+        <div><dt>Cost</dt><dd>{pickCost(slot.cost)}</dd></div>
+        <div><dt>{agent} says</dt><dd>{pickPercent(slot.prob)}</dd></div>
+        <div><dt>Edge</dt><dd className={tone(slot.edge)}>{pickPoints(slot.edge)}</dd></div>
+      </dl>
+      {slot.status === "below" && (
+        <p className={m.takeWhy}><span className={`${m.tag} ${m.tagWatch}`}>Below the bar</span>{slot.reason}</p>
+      )}
+      <a className={m.pickLink} href={slot.eventUrl} target="_blank" rel="noreferrer">Open on {venueName(venue)}</a>
+      {match && (
+        <a className={m.pickLink} href={match.url} target="_blank" rel="noreferrer">
+          Open on {venueName(match.venue)} · {pickCost(match.cost)}
+          <span>{match.cheaper === "same" ? "Same cost" : `${venueName(match.cheaper)} is cheaper`}</span>
+        </a>
+      )}
+      {slot.reviews && <PickReviews reviews={slot.reviews} />}
+    </li>
+  );
+}
+
+function TopPicksStrip({ picks }: { picks: TopPicks }) {
+  const { agent, venue, k, shrunk } = picks;
+  return (
+    <section className={m.panel}>
+      <div className={m.panelHead}>
+        <h2 className={m.panelTitle}>This week&apos;s top 3</h2>
+        <span className={m.foldMeta}>Updated {when(picks.generated)}</span>
+      </div>
+      <ol className={m.pickGrid}>
+        {[...picks.slots].sort((a, b) => a.rank - b.rank).map((slot) => (
+          <TopPickCard key={slot.id} slot={slot} venue={venue} agent={agent} />
+        ))}
+      </ol>
+      {venue === "polymarket_us" && shrunk && k !== null && (
+        <p className={m.sub}>Phil&apos;s probabilities are pulled toward the price by k = {k.toFixed(2)} (his past forecasts ran too far from the market)</p>
+      )}
+      {venue === "kalshi" && (
+        <p className={m.sub}>
+          Gus is not shrunk.
+          {k !== null && ` His past k is ${k.toFixed(2)}${k < 0 ? ": his gaps from the price pointed the wrong way more often than not." : "."}`}
+        </p>
+      )}
+    </section>
+  );
+}
+
 /** Phil's or Gus's side on the venue's most-traded events, with why and why no bet. */
-function PopularPanel({ d, name }: { d: PopularTakes; name: string }) {
+function PopularPanel({ d, name, topPicks }: { d: PopularTakes; name: string; topPicks: Phil["topPicks"] }) {
   return (
     <div className={m.panel}>
       <div className={m.panelHead}>
@@ -275,6 +368,7 @@ function PopularPanel({ d, name }: { d: PopularTakes; name: string }) {
       </p>
       <ul className={m.takeList}>
         {d.takes.map((t) => {
+          const slot = topPicks?.slots.find((item) => item.status !== "empty" && item.marketId === t.pick?.marketId);
           const now = t.pick?.now ?? null;
           const moved = now !== null && t.pick !== null && Math.round(now * 100) !== Math.round(t.pick.price * 100);
           const edge = t.pick && t.pick.prob !== null ? Math.round((t.pick.prob - (now ?? t.pick.price)) * 100) : null;
@@ -305,6 +399,12 @@ function PopularPanel({ d, name }: { d: PopularTakes; name: string }) {
                 </p>
               ))}
               {t.noBet && <p className={m.takeNote}><span className={m.takeNoLabel}>Why no bet:</span> {t.noBet}</p>}
+              {slot && slot.status !== "empty" && slot.reviews && (
+                <details className={m.reviewFold}>
+                  <summary>Grok and Astra reviews</summary>
+                  <PickReviews reviews={slot.reviews} />
+                </details>
+              )}
             </li>
           );
         })}
@@ -350,7 +450,8 @@ function PhilTab({ p }: { p: Phil }) {
             </table></div>
         </div>
       )}
-      {p.popular && p.popular.takes.length > 0 && <PopularPanel d={p.popular} name={who(p)} />}
+      {p.topPicks && <TopPicksStrip picks={p.topPicks} />}
+      {p.popular && p.popular.takes.length > 0 && <PopularPanel topPicks={p.topPicks} d={p.popular} name={who(p)} />}
       {p.categories.length > 0 && (
         <Disclosure summary="By category"><div className={m.panel}>
           <h2 className={m.panelTitle}>By category</h2>

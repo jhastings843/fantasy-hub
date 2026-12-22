@@ -130,7 +130,71 @@ export interface Phil {
   whatIf?: PhilWhatIf;
   /** Its take on the venue's most-traded events (trade-bot popular_takes.py, from 2026-12-05). Null when stale. */
   popular?: PopularTakes | null;
+  topPicks?: TopPicks | null;
 }
+
+export interface TopPicks {
+  week: string;
+  generated: string;
+  venue: "polymarket_us" | "kalshi";
+  agent: string;
+  takesAt: string | null;
+  k: number | null;
+  kMarkets: number;
+  shrunk: boolean;
+  minEdge: number | null;
+  slots: TopPickSlot[];
+}
+
+export interface TopPickReview {
+  ran: boolean;
+  verdict?: "agree" | "disagree";
+  prob?: number | null;
+  reason?: string;
+  concern?: string | null;
+  source?: string | null;
+}
+
+export type TopPickSlot = {
+  id: string;
+  rank: number;
+  reason: string | null;
+} & (
+  | { status: "empty"; match?: null }
+  | {
+      status: "pick" | "below";
+      eventId?: string;
+      eventTitle: string;
+      eventUrl: string;
+      endDate: string | null;
+      marketId: string;
+      label: string;
+      question: string;
+      rules: string | null;
+      side: "Yes" | "No";
+      price: number;
+      fee: number;
+      cost: number;
+      mid: number;
+      agentProb: number;
+      prob: number;
+      edge: number;
+      source: "take" | "forecast";
+      why: string | null;
+      named: string | null;
+      forecastAt?: string | null;
+      match: {
+        venue: TopPicks["venue"];
+        marketId: string;
+        url: string;
+        price: number;
+        fee: number;
+        cost: number;
+        cheaper: TopPicks["venue"] | "same";
+      } | null;
+      reviews?: { grok: TopPickReview; astra: TopPickReview };
+    }
+);
 
 /** Phil's or Gus's view of the home page's most-traded events. Prices and open bets come from code. */
 export interface PopularTakes {
