@@ -10,7 +10,12 @@ export async function cached<T>(
   ttlSeconds: number,
   fetcher: Fetcher<T>,
 ): Promise<T> {
-  const hit = await redis.get<T>(key);
+  // A cache that can't be read is a miss, not an outage: on 2026-12-22 Upstash
+  // hit its budget cap and every page behind this read went down with it.
+  const hit = await redis.get<T>(key).catch((e) => {
+    console.warn(`[cache] get failed for ${key}: ${e instanceof Error ? e.message : e}`);
+    return null;
+  });
   if (hit !== null && hit !== undefined) {
     return hit as T;
   }

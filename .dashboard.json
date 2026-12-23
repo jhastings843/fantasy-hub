@@ -5,6 +5,7 @@
   "status": "CFP track mode live on /contests (locked field, live ESPN results). BYU won R1; Jack tied 1st in both pools.",
   "status_detail": "Multi-league fantasy football tools. Every tool lives under /l/[leagueId] with leagues auto-discovered from Sleeper and format detected from settings.type (including type 3, which is Sleeper's undocumented guillotine code). Four live leagues: Dah Dynasty League (dynasty, in season), 2026 Half PPR (redraft, drafts Sep 7), Sunday Scaries #2 (redraft, full PPR, in season), and Dah Chopped League (guillotine, 16 teams, $1000 FAAB, still pre-draft). Guillotine leagues get a weekly FAAB advisor at /l/[id]/faab, /api/faab and a Tuesday email. Written playbooks with sources at /strategy. His rankings moved off Substack to the FantasyPros platform on 2026-09-17 and are read from there by week rather than by post, per scoring, so each league finally reads a list in its own scoring. SURVIVOR is a live recommendation engine at /survivor and /api/survivor: no-vig moneylines from ESPN, real public pick percentages from Yahoo, first-place equity scoring and a season-long Hungarian assignment for future value. TWO POOLS now, 500 entries and 30, tracked apart: separate burned teams, separate logged distributions, separate chalk factors, one shared data pull. Switcher on the page, ?pool=<id>|all on the API, one labelled card per pool in the Thursday email. Each pool carries a POSTURE, computed from expected entries alive at week 18, which breaks ties toward safety in a pool that will thin to one entry and toward leverage in one that will split. Week 1 live: 500 pool takes JAX, 30 pool takes LAC. A PULSE now keeps it current: /api/pulse called every fifteen minutes by GitHub Actions, tiered by the Eastern clock (live gameday, hourly, overnight), plus five scheduled emails through one shell and a Sunday 11:45 exception alarm that stays silent when nothing is wrong.",
   "next_steps": [
+    "Upstash: find what used up the budget (12/22 outage) and decide on a separate database for fantasy-hub.",
     "Bowl pool: after deploy, set up the Grok Bot 8 AM routine that fetches /api/bowl-pool?format=text and sends it unless it starts with SKIP; runs through Jan 26.",
     "Bowl pool: confirm how the pool counts 'Your 5 Picks' for playoff teams (Georgia picked in 3 games, Texas in 2); scorer counts every such game today.",
     "Contests: CFP R1 Sat/Sun games (TEX-BOIS, MIA-TTU, TENN-IOWA), add a lesson per game",
@@ -37,8 +38,9 @@
     "Grade Harris bowl picks: the tracker grades from core.finals, which only holds regular-season weeks, so week 16 bowl results won't grade until finals read ESPN postseason too."
   ],
   "blockers": [],
-  "last_worked": "2026-12-22",
+  "last_worked": "2026-12-23",
   "notes": [
+    "2026-12-23: Upstash outage: pages now fetch live when Redis is down, and the pulse holds emails until the send log is back.",
     "2026-12-22: Bowl pool tracker: picks from the pool sheet in data/contests/bowl-pool-2026.json (47 games, ESPN ids), scorer src/lib/contests/bowl-pool.ts, read-only GET /api/bowl-pool (?format=text) for a Grok Bot morning routine. 9 of 12 so far.",
     "2026-12-22: Portfolio answer buttons (api/portfolio/answer + answers/claim, AskButtons) and Bought state on Cash plan; deployed from a clean copy (Money WIP left out).",
     "2026-12-16: $25 tailgate pool (ESPN group Still Never Lost a Tailgate) on /contests: cash EV with exact tie splits (src/lib/contests/cash.ts, scripts/contests-tailgate.mts -> data/contests/tailgate-2026.json). Call: 2 entries ($40), JLCS Wake bracket + Georgia bracket, +$13.62 vs one entry. bb0ba79.",

@@ -1,3 +1,10 @@
+# 2026-12-23: Upstash outage, pages survive the next one
+- Symptom: every Redis-backed route failed from about 9 PM ET 12/22 (pulse, first TD, waiver research, Jingles week, NBA capture). Cause (inferred, no log access): the Upstash budget cap. Reads came back after Jack raised the budget the morning of 12/23.
+- cached() (src/lib/redis/cached.ts) now treats a failed read as a miss and fetches live. Every caller is a free source.
+- That crash had been the only thing stopping repeat emails: alreadySent() reads a dead store as "not sent". The pulse now calls sentLogWritable() first and holds its emails (status failed, "held") until the log is back. Tests: cached-outage.test.ts, pulse/outage.test.ts.
+- Still down in an outage: saves, captures, and anything that reads redis directly.
+- Open: find what uses up the Upstash budget; consider a separate database for this app.
+
 # 2026-12-22: Bowl pool daily tracker (uncommitted at write time)
 - Source: Jack's pool sheet (~/Downloads/... Bowl Games - 2026 Master 3.xlsx), Sheet1. Row 11/12 teams, row 24 our picks, A31:A35 top 5 picks, BG24:BI24 tiebreakers (2450 total pts, 48 title game pts, Georgia scores first). Bowl Games and Playoffs tabs are last season's schedule: ignore. Only our row is in the sheet, so no standings vs other entries.
 - Scoring from the header: one point per game, straight up. Prizes: overall 1st 50%, 2nd 20%, playoff games 20%, your 5 picks 10% (L4 580 is likely the pot).

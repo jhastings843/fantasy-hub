@@ -22,7 +22,7 @@ import { revalidateProjections } from "@/lib/guillotine/projections";
 import { buildWaivers } from "@/lib/waivers/build";
 import { getMyLeagues } from "@/lib/league/discover";
 import { getNflState } from "@/lib/sleeper/client";
-import { alreadySent as sharedAlreadySent } from "@/lib/email/sent-log";
+import { alreadySent as sharedAlreadySent, sentLogWritable } from "@/lib/email/sent-log";
 import { alreadySent as thursdayAlreadySent } from "@/lib/thursday/sent-log";
 import { fcFormatFromProfile, revalidateFCValues } from "@/lib/fantasycalc/client";
 import { revalidatePicks } from "@/lib/rosteraudit/client";
@@ -574,8 +574,14 @@ export async function runPulse(
   // Sends run after the refresh on purpose: an email built from numbers this
   // run just pulled is the whole point of pulling them.
   const sends: SendOutcome[] = [];
-  if (options.sends !== false) {
+  if (options.sends !== false && tempo.dueSends.length > 0) {
+    // No log, no emails: without it every pulse would send the same one again.
+    const logUp = await sentLogWritable();
     for (const id of tempo.dueSends) {
+      if (!logUp) {
+        sends.push({ id, status: "failed", detail: "held: the send log can't be reached, retrying next pulse" });
+        continue;
+      }
       // Sunday has two sends due at once and the request has 60 seconds in
       // total. Anything that will not fit is left for the run fifteen minutes
       // from now, which is what the send log makes safe.

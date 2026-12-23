@@ -42,6 +42,22 @@ export async function alreadySent(
   }
 }
 
+/**
+ * Whether a send made now could be recorded. A write, not a read, because the
+ * record is what stops the next one.
+ *
+ * alreadySent() above reads an unreachable store as "not sent". That is one
+ * possible duplicate for a daily cron, but the pulse asks every fifteen
+ * minutes, so it checks this first and holds its emails until the log is back.
+ */
+export async function sentLogWritable(): Promise<boolean> {
+  try {
+    return (await redis.set("email:v1:writable", Date.now(), { ex: 3600 })) === "OK";
+  } catch {
+    return false;
+  }
+}
+
 export async function recordSent(
   id: string,
   season: string,
